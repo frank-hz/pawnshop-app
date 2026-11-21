@@ -16,6 +16,16 @@ class Exporter extends CI_Controller {
             'filtros' => ['fecha_creacion' => 'fecha'],
             'fx' => 'get_prendas'
         ],
+        'creditos' => [
+            'numericos' => ['monto_prestado'],
+            'filtros' => ['fecha_creacion' => 'fecha'],
+            'fx' => 'get_creditos'
+        ],
+        'pagos' => [
+            'numericos' => ['monto_prestado','subtotal','total'],
+            'filtros' => ['fecha_creacion' => 'fecha'],
+            'fx' => 'get_pagos' 
+        ]
     ];
 
     function __construct(){

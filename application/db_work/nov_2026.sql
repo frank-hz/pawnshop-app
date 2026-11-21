@@ -18,7 +18,7 @@ CREATE TABLE prenda_bk AS SELECT * FROM prenda;
 -- 1. creamos la nueva columna
 ALTER TABLE prenda
     ADD COLUMN fecha_creacion DATETIME NULL AFTER pren_estado,
-    ADD COLUMN es_fecha_original TINYINT(1) NOT NULL DEFAULT 0 AFTER fecha_creacion;
+    ADD COLUMN es_fecha_referencial TINYINT(1) NOT NULL DEFAULT 0 AFTER fecha_creacion;
 
 
 -- 2. Datos válidos: copia directa
@@ -31,16 +31,16 @@ WHERE pren_fecha_registro IS NOT NULL
 -- 3. Datos con 0000-00-00: fecha referencial fija + marca
 UPDATE prenda
 SET fecha_creacion = '2019-08-21 00:00:00',
-    es_fecha_original   = 1
+    es_fecha_referencial   = 1
 WHERE pren_fecha_registro = 0000-00-00;
 
 
 -- 4. Verificación
-SELECT es_fecha_original, COUNT(*) AS total,
+SELECT es_fecha_referencial, COUNT(*) AS total,
   MIN(fecha_creacion) AS minima,
   MAX(fecha_creacion) AS maxima
 FROM prenda
-GROUP BY es_fecha_original;
+GROUP BY es_fecha_referencial;
 
 SELECT COUNT(*) AS aun_nulos FROM prenda WHERE fecha_creacion IS NULL;
 
@@ -62,7 +62,7 @@ CREATE INDEX idx_prenda_fecha_creacion ON prenda (fecha_creacion);
 -- 1. creamos la nueva columna
 ALTER TABLE cliente
     ADD COLUMN fecha_creacion DATETIME NULL AFTER cli_fecha,
-    ADD COLUMN es_fecha_original TINYINT(1) NOT NULL DEFAULT 0 AFTER fecha_creacion;
+    ADD COLUMN es_fecha_referencial TINYINT(1) NOT NULL DEFAULT 0 AFTER fecha_creacion;
 
 
 -- 2. Datos válidos: copia directa
@@ -75,16 +75,16 @@ WHERE cli_fecha IS NOT NULL
 -- 3. Datos con 0000-00-00: fecha referencial fija + marca
 UPDATE cliente
 SET fecha_creacion = '2019-08-21 00:00:00',
-  es_fecha_original   = 1
+  es_fecha_referencial   = 1
 WHERE cli_fecha = 0000-00-00;
 
 
 -- 4. Verificación
-SELECT es_fecha_original, COUNT(*) AS total,
+SELECT es_fecha_referencial, COUNT(*) AS total,
   MIN(fecha_creacion) AS minima,
   MAX(fecha_creacion) AS maxima
 FROM cliente
-GROUP BY es_fecha_original;
+GROUP BY es_fecha_referencial;
 
 SELECT COUNT(*) AS aun_nulos FROM cliente WHERE fecha_creacion IS NULL;
 

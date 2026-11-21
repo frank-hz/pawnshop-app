@@ -6,27 +6,27 @@ class ExporterModel extends CI_Model {
         $orden = $this->validar_orden_busqueda($prefs['orden_tipo'] ?? null);
         $limite = !empty($prefs['limite']) ? $prefs['limite'] : 1000;
         
-        $this->db->select("c.cli_codigo as id");
-        $this->db->select("c.cli_documento as documento");
-        $this->db->select("c.cli_tipo_documento as tipo_documento");
-        $this->db->select("c.cli_nombres as nombres");
-        $this->db->select("c.cli_paterno as paterno");
-        $this->db->select("c.cli_materno as materno");
+        $this->db->select("cl.cli_codigo as id");
+        $this->db->select("DATE_FORMAT(cl.fecha_creacion, '%d/%m/%Y') as fecha_creacion");
+        $this->db->select("cl.cli_documento as documento");
+        $this->db->select("cl.cli_tipo_documento as tipo_documento");
+        $this->db->select("cl.cli_nombres as nombres");
+        $this->db->select("cl.cli_paterno as paterno");
+        $this->db->select("cl.cli_materno as materno");
         $this->db->select("u.ubi_departamento as departamento");
         $this->db->select("u.ubi_provincia as provincia");
         $this->db->select("u.ubi_distrito as distrito");
-        $this->db->select("c.cli_direccion as direccion");
-        $this->db->select("c.cli_telefono as telefono");
-        $this->db->select("c.cli_email as email");
-        $this->db->select("cli_codigo as id");
-        $this->db->join("ubigeo u", "u.ubi_codigo = c.cli_ubigeo");
+        $this->db->select("cl.cli_direccion as direccion");
+        $this->db->select("cl.cli_telefono as telefono");
+        $this->db->select("cl.cli_email as email");
+        $this->db->join("ubigeo u", "u.ubi_codigo = cl.cli_ubigeo");
         $this->db->limit($limite);
-        $this->db->order_by("c.cli_nombres", $orden);
+        $this->db->order_by("cl.cli_nombres", $orden);
 
         if ($prefs && !empty($prefs)) {
-            $this->aplicar_filtros("c", $prefs);
+            $this->aplicar_filtros_fecha("cl.fecha_creacion", $prefs);
         }
-        $res = $this->db->get("cliente c");
+        $res = $this->db->get("cliente cl");
         return $res->result_array();
     }
     function get_prendas($prefs = []){
@@ -49,34 +49,131 @@ class ExporterModel extends CI_Model {
         $this->db->select("p.pren_comentario as comentario");
         $this->db->select("p.pren_valoracion as valoracion");
         $this->db->select("p.pren_estado as estado");   
-        $this->db->select("c.cli_documento as cliente_documento");
+        $this->db->select("cl.cli_documento as cliente_documento");
         $this->db->select("
             CONCAT_WS(
-                ' ', c.cli_nombres, c.cli_paterno, c.cli_materno
+                ' ', cl.cli_nombres, cl.cli_paterno, cl.cli_materno
             ) as cliente_nombre
         ");
         $this->db->select("t.tpren_nombre as tipo_nombre");
         $this->db->select("ct.cat_nombre as categoria_nombre");
-        $this->db->join("cliente c", "c.cli_codigo = p.pren_cliente");
+        $this->db->join("cliente cl", "cl.cli_codigo = p.pren_cliente");
         $this->db->join("categoria ct", "ct.cat_codigo = p.pren_categoria");
         $this->db->join("tipo_prenda t", "t.tpren_codigo = ct.cat_tipo");
         $this->db->limit($limite);
         $this->db->order_by("p.pren_descripcion", $orden);
 
         if ($prefs && !empty($prefs)) {
-            $this->aplicar_filtros("p", $prefs);
+            $this->aplicar_filtros_fecha("p.fecha_creacion", $prefs);
         }
         $res = $this->db->get("prenda p");
         return $res->result_array();
     }
+    function get_creditos($prefs = []){
+        $orden = $this->validar_orden_busqueda($prefs['orden_tipo'] ?? null);
+        $limite = !empty($prefs['limite']) ? $prefs['limite'] : 1000;
+        
+        $this->db->select("c.cred_codigo as id");
+        $this->db->select("c.cred_serie as serie");
+        $this->db->select("DATE_FORMAT(c.cred_create_at, '%d/%m/%Y') as fecha_creacion");
+        $this->db->select("DATE_FORMAT(c.cred_liquidacion, '%d/%m/%Y') as fecha_liquidacion");
+        $this->db->select("c.cred_monto as monto_prestado");
+        $this->db->select("CONCAT_WS(
+            ' ', e.emp_nombres,e.emp_paterno,e.emp_materno
+        ) as empleado");
+        $this->db->select("CONCAT_WS(
+            ' ', cl.cli_nombres,cl.cli_paterno,cl.cli_materno
+        ) as cliente");
+        $this->db->select("p.pren_descripcion as prenda");
+        $this->db->select("ct.cat_nombre as prenda_categoria");
+        $this->db->select("
+            (CASE 
+                WHEN c.cred_estado = 'E'
+                    THEN 'Activo' 
+                WHEN c.cred_estado = 'R' 
+                    THEN 'Recuperado' 
+                WHEN c.cred_estado = 'A' 
+                    THEN 'Remate'
+                WHEN c.cred_estado = 'CC' 
+                    THEN 'Congelado'
+                ELSE 'Desconocido' 
+            END) as estado
+        ");
 
+
+        $this->db->join("empleado e", "e.emp_codigo = c.cred_empleado");
+        $this->db->join("cliente cl", "cl.cli_codigo = c.cred_cliente");
+        $this->db->join("prenda p", "p.pren_codigo = c.cred_prenda");
+        $this->db->join("categoria ct", "ct.cat_codigo = p.pren_categoria");
+        $this->db->limit($limite);
+        $this->db->order_by("c.cred_codigo", $orden);
+
+        if ($prefs && !empty($prefs)) {
+            $this->aplicar_filtros_fecha("c.cred_create_at", $prefs);
+        }
+        $res = $this->db->get("credito c");
+        return $res->result_array();
+    }
+    function get_pagos($prefs = []){
+        $orden = $this->validar_orden_busqueda($prefs['orden_tipo'] ?? null);
+        $limite = !empty($prefs['limite']) ? $prefs['limite'] : 1000;
+        
+        $this->db->select("p.pag_codigo as id");
+        $this->db->select("p.pag_serie as serie");
+        $this->db->select("p.pag_concepto as concepto");
+        $this->db->select("p.pag_forma_pago as forma_pago");
+        $this->db->select("p.pag_comprobante as comprobante");
+        $this->db->select("p.pag_total as total");
+        $this->db->select("p.pag_descuento as descuento");
+        $this->db->select("p.pag_subtotal as subtotal");
+        $this->db->select("p.pag_recibido as recibido");
+        $this->db->select("p.pag_devuelto as devuelto");
+        $this->db->select("
+            IF(
+                (p.pag_forma_pago = 'DEP' OR p.pag_forma_pago = 'TRAN') AND p.pag_banco > 0,
+                (select ban_nombre from banco WHERE ban_codigo = p.pag_banco),
+                ''
+            ) as banco
+        ");
+        $this->db->select("DATE_FORMAT(p.pag_fecha, '%d/%m/%Y') as fecha_creacion");
+        $this->db->select("c.cred_monto as monto_prestado");
+        $this->db->select("CONCAT_WS(
+            ' ', cl.cli_nombres,cl.cli_paterno,cl.cli_materno
+        ) as cliente");
+        $this->db->select("pr.pren_descripcion as prenda");
+        $this->db->select("
+            (CASE 
+                WHEN c.cred_estado = 'E'
+                    THEN 'Activo' 
+                WHEN c.cred_estado = 'R' 
+                    THEN 'Recuperado' 
+                WHEN c.cred_estado = 'A' 
+                    THEN 'Remate'
+                WHEN c.cred_estado = 'CC' 
+                    THEN 'Congelado'
+                ELSE 'Desconocido' 
+            END) as credito_estado
+        ");
+
+        $this->db->join("credito c", "c.cred_codigo = p.pag_credito");
+        $this->db->join("cliente cl", "cl.cli_codigo = c.cred_cliente");
+        $this->db->join("prenda pr", "pr.pren_codigo = c.cred_prenda");
+        $this->db->limit($limite);
+        $this->db->order_by("p.pag_codigo", $orden);
+
+        if ($prefs && !empty($prefs)) {
+            $this->aplicar_filtros_fecha("p.pag_fecha", $prefs);
+        }
+        $res = $this->db->get("pago p");
+        return $res->result_array();
+    }
 
     
 
     // UTILIDAD
-    private function aplicar_filtros($tabla_nomen = "", array $filtros = []): void {
-        $nomen = !empty($tabla_nomen) ? "$tabla_nomen." : ""; 
-        $CAMPO_FECHA = "$nomen"."fecha_creacion";
+    private function aplicar_filtros_fecha($columna_objetivo = "", array $filtros = []): void {
+        $CAMPO_FECHA = $columna_objetivo;
+
         $fecha = $this->normalizar_fecha($filtros['fecha'] ?? null);
         $desde = $this->normalizar_fecha($filtros['fecha_desde'] ?? null);
         $hasta = $this->normalizar_fecha($filtros['fecha_hasta'] ?? null);
