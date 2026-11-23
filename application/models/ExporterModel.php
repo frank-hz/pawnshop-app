@@ -99,8 +99,6 @@ class ExporterModel extends CI_Model {
                 ELSE 'Desconocido' 
             END) as estado
         ");
-
-
         $this->db->join("empleado e", "e.emp_codigo = c.cred_empleado");
         $this->db->join("cliente cl", "cl.cli_codigo = c.cred_cliente");
         $this->db->join("prenda p", "p.pren_codigo = c.cred_prenda");
@@ -165,6 +163,56 @@ class ExporterModel extends CI_Model {
             $this->aplicar_filtros_fecha("p.pag_fecha", $prefs);
         }
         $res = $this->db->get("pago p");
+        return $res->result_array();
+    }
+    function get_cuotas($prefs = []){
+        $orden = $this->validar_orden_busqueda($prefs['orden_tipo'] ?? null);
+        $limite = !empty($prefs['limite']) ? $prefs['limite'] : 1000;
+        
+        $this->db->select("cu.cuo_codigo as id");
+        $this->db->select("c.cred_serie as credito");
+        $this->db->select("DATE_FORMAT(c.cred_create_at, '%d/%m/%Y') as credito_creacion");
+        $this->db->select("ROUND(c.cred_monto,1) as monto_prestado");
+        $this->db->select("
+            (CASE 
+                WHEN c.cred_estado = 'E'
+                    THEN 'ACTIVO' 
+                WHEN c.cred_estado = 'R' 
+                    THEN 'RECUPERADO' 
+                WHEN c.cred_estado = 'A' 
+                    THEN 'REMATE'
+                WHEN c.cred_estado = 'CC' 
+                    THEN 'CONGELADO'
+                ELSE 'Desconocido' 
+            END) as credito_estado
+        ");
+        $this->db->select("cu.cuo_orden as cuota_orden");
+        $this->db->select("ROUND(cu.cuo_monto,1) as cuota_monto");
+        $this->db->select("DATE_FORMAT(cu.cuo_vencimiento, '%d/%m/%Y') as cuota_vencimiento");
+        $this->db->select("
+            (CASE 
+                WHEN cu.cuo_estado = 'E'
+                    THEN 'ACTIVO' 
+                WHEN cu.cuo_estado = 'V' 
+                    THEN 'VENCIDO' 
+                WHEN cu.cuo_estado = 'P' 
+                    THEN 'PAGADO'
+                WHEN cu.cuo_estado = 'CC' 
+                    THEN 'CONGELADO'
+                ELSE 'Desconocido' 
+            END) as estado
+        ");
+
+        $this->db->join("credito c", "c.cred_codigo = cu.cuo_credito");
+        $this->db->join("cliente cl", "cl.cli_codigo = c.cred_cliente");
+        $this->db->join("prenda pr", "pr.pren_codigo = c.cred_prenda");
+        $this->db->limit($limite);
+        $this->db->order_by("cu.cuo_codigo", $orden);
+
+        if ($prefs && !empty($prefs)) {
+            $this->aplicar_filtros_fecha("c.cred_create_at", $prefs);
+        }
+        $res = $this->db->get("cuota cu");
         return $res->result_array();
     }
 

@@ -25,6 +25,11 @@ class Exporter extends CI_Controller {
             'numericos' => ['monto_prestado','subtotal','total'],
             'filtros' => ['fecha_creacion' => 'fecha'],
             'fx' => 'get_pagos' 
+        ],
+        'cuotas' => [
+            'numericos' => ['monto_prestado','cuota_monto'],
+            'filtros' => ['fecha_creacion' => 'fecha'],
+            'fx' => 'get_cuotas' 
         ]
     ];
 
@@ -73,8 +78,10 @@ class Exporter extends CI_Controller {
         $result = [];
         foreach ($tablas_seleccion as $ts) { 
             $config = $tablas_permitidas[$ts];
-            $result[$ts] = $this->ExporterModel->{$config['fx']}($filtros);
-            $result[$ts."_cantidad"] = count($result[$ts]);
+            $data = $this->ExporterModel->{$config['fx']}($filtros);
+            $result[$ts.'_process'] = $this->formatear_filas($data, $config['numericos']);
+            $result[$ts] = $data;
+            // $result[$ts."_cantidad"] = count($data);
         }
         echo json_encode($result);
 
@@ -89,6 +96,16 @@ class Exporter extends CI_Controller {
         //     return $this->responder(['error' => $e->getMessage()], 413);
         // }
         // return $this->responder(['tablas' => $resultado]);
+    }
+
+    private function formatear_filas(array $filas, array $numericas) {
+        foreach ($filas as &$fila) {
+            foreach ($numericas as $col) {
+                if (isset($fila[$col])) { $fila[$col] += 0; }   // "12.50" -> 12.5
+            }
+            $fila = array_values($fila);
+        }
+        return $filas;
     }
     
     private function responder($code, array $body) {
