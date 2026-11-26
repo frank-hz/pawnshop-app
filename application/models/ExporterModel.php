@@ -112,6 +112,56 @@ class ExporterModel extends CI_Model {
         $res = $this->db->get("credito c");
         return $res->result_array();
     }
+    function get_cuotas($prefs = []){
+        $orden = $this->validar_orden_busqueda($prefs['orden_tipo'] ?? null);
+        $limite = !empty($prefs['limite']) ? $prefs['limite'] : 1000;
+        
+        $this->db->select("cu.cuo_codigo as id");
+        $this->db->select("c.cred_serie as credito");
+        $this->db->select("DATE_FORMAT(c.cred_create_at, '%d/%m/%Y') as credito_creacion");
+        $this->db->select("ROUND(c.cred_monto,1) as monto_prestado");
+        $this->db->select("
+            (CASE 
+                WHEN c.cred_estado = 'E'
+                    THEN 'ACTIVO' 
+                WHEN c.cred_estado = 'R' 
+                    THEN 'RECUPERADO' 
+                WHEN c.cred_estado = 'A' 
+                    THEN 'REMATE'
+                WHEN c.cred_estado = 'CC' 
+                    THEN 'CONGELADO'
+                ELSE 'Desconocido' 
+            END) as credito_estado
+        ");
+        $this->db->select("cu.cuo_orden as cuota_orden");
+        $this->db->select("ROUND(cu.cuo_monto,1) as cuota_monto");
+        $this->db->select("DATE_FORMAT(cu.cuo_vencimiento, '%d/%m/%Y') as cuota_vencimiento");
+        $this->db->select("
+            (CASE 
+                WHEN cu.cuo_estado = 'E'
+                    THEN 'ACTIVO' 
+                WHEN cu.cuo_estado = 'V' 
+                    THEN 'VENCIDO' 
+                WHEN cu.cuo_estado = 'P' 
+                    THEN 'PAGADO'
+                WHEN cu.cuo_estado = 'CC' 
+                    THEN 'CONGELADO'
+                ELSE 'Desconocido' 
+            END) as estado
+        ");
+
+        $this->db->join("credito c", "c.cred_codigo = cu.cuo_credito");
+        $this->db->join("cliente cl", "cl.cli_codigo = c.cred_cliente");
+        $this->db->join("prenda pr", "pr.pren_codigo = c.cred_prenda");
+        $this->db->limit($limite);
+        $this->db->order_by("cu.cuo_codigo", $orden);
+
+        if ($prefs && !empty($prefs)) {
+            $this->aplicar_filtros_fecha("c.cred_create_at", $prefs);
+        }
+        $res = $this->db->get("cuota cu");
+        return $res->result_array();
+    }
     function get_pagos($prefs = []){
         $orden = $this->validar_orden_busqueda($prefs['orden_tipo'] ?? null);
         $limite = !empty($prefs['limite']) ? $prefs['limite'] : 1000;
@@ -165,56 +215,51 @@ class ExporterModel extends CI_Model {
         $res = $this->db->get("pago p");
         return $res->result_array();
     }
-    function get_cuotas($prefs = []){
+    function get_pagos_detalle($prefs = []){
         $orden = $this->validar_orden_busqueda($prefs['orden_tipo'] ?? null);
         $limite = !empty($prefs['limite']) ? $prefs['limite'] : 1000;
         
-        $this->db->select("cu.cuo_codigo as id");
-        $this->db->select("c.cred_serie as credito");
-        $this->db->select("DATE_FORMAT(c.cred_create_at, '%d/%m/%Y') as credito_creacion");
-        $this->db->select("ROUND(c.cred_monto,1) as monto_prestado");
+        $this->db->select("pd.pdet_codigo as id");
         $this->db->select("
             (CASE 
-                WHEN c.cred_estado = 'E'
-                    THEN 'ACTIVO' 
-                WHEN c.cred_estado = 'R' 
-                    THEN 'RECUPERADO' 
-                WHEN c.cred_estado = 'A' 
-                    THEN 'REMATE'
-                WHEN c.cred_estado = 'CC' 
-                    THEN 'CONGELADO'
+                WHEN pd.pdet_tipo = 'CU'
+                    THEN 'CUOTA' 
+                WHEN pd.pdet_tipo = 'CAP' 
+                    THEN 'CAPITAL' 
+                WHEN pd.pdet_tipo = 'MO' 
+                    THEN 'MORA'
+                WHEN pd.pdet_tipo = 'ADEL' 
+                    THEN 'ADELANTO'
+                WHEN pd.pdet_tipo = 'DEB' 
+                    THEN 'DEBITACION'
                 ELSE 'Desconocido' 
-            END) as credito_estado
+            END) as tipo
         ");
-        $this->db->select("cu.cuo_orden as cuota_orden");
-        $this->db->select("ROUND(cu.cuo_monto,1) as cuota_monto");
-        $this->db->select("DATE_FORMAT(cu.cuo_vencimiento, '%d/%m/%Y') as cuota_vencimiento");
-        $this->db->select("
-            (CASE 
-                WHEN cu.cuo_estado = 'E'
-                    THEN 'ACTIVO' 
-                WHEN cu.cuo_estado = 'V' 
-                    THEN 'VENCIDO' 
-                WHEN cu.cuo_estado = 'P' 
-                    THEN 'PAGADO'
-                WHEN cu.cuo_estado = 'CC' 
-                    THEN 'CONGELADO'
-                ELSE 'Desconocido' 
-            END) as estado
-        ");
+        $this->db->select("pd.pdet_referencia as referencia");
+        // $this->db->select("pd.pdet_id_ref as id_referencia");
+        $this->db->select("pd.pdet_monto as monto");
+        $this->db->select("p.pag_codigo as pago_id");
+        $this->db->select("p.pag_serie as pago_serie");
+        $this->db->select("DATE_FORMAT(p.pag_fecha, '%d/%m/%Y') as pago_fecha_creacion");
 
-        $this->db->join("credito c", "c.cred_codigo = cu.cuo_credito");
-        $this->db->join("cliente cl", "cl.cli_codigo = c.cred_cliente");
-        $this->db->join("prenda pr", "pr.pren_codigo = c.cred_prenda");
+        $this->db->select("c.cred_serie as credito_serie");
+        $this->db->select("c.cred_monto as credito_monto");
+        $this->db->select("DATE_FORMAT(c.cred_create_at, '%d/%m/%Y') as credito_fecha_creacion");
+
+        $this->db->join("pago p", "p.pag_codigo = pd.pdet_pago");
+        $this->db->join("credito c", "c.cred_codigo = p.pag_credito");
+        // $this->db->join("cliente cl", "cl.cli_codigo = c.cred_cliente");
+        // $this->db->join("prenda pr", "pr.pren_codigo = c.cred_prenda");
         $this->db->limit($limite);
-        $this->db->order_by("cu.cuo_codigo", $orden);
+        $this->db->order_by("p.pag_codigo", $orden);
 
         if ($prefs && !empty($prefs)) {
-            $this->aplicar_filtros_fecha("c.cred_create_at", $prefs);
+            $this->aplicar_filtros_fecha("p.pag_fecha", $prefs);
         }
-        $res = $this->db->get("cuota cu");
+        $res = $this->db->get("pago_detalle pd");
         return $res->result_array();
     }
+    
 
     
 

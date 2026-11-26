@@ -26,6 +26,11 @@ class Exporter extends CI_Controller {
             'filtros' => ['fecha_creacion' => 'fecha'],
             'fx' => 'get_pagos' 
         ],
+        'pagos_detalle' => [
+            'numericos' => ['monto_prestado','subtotal','total'],
+            'filtros' => ['fecha_creacion' => 'fecha'],
+            'fx' => 'get_pagos_detalle' 
+        ],
         'cuotas' => [
             'numericos' => ['monto_prestado','cuota_monto'],
             'filtros' => ['fecha_creacion' => 'fecha'],
@@ -79,7 +84,7 @@ class Exporter extends CI_Controller {
         foreach ($tablas_seleccion as $ts) { 
             $config = $tablas_permitidas[$ts];
             $data = $this->ExporterModel->{$config['fx']}($filtros);
-            $result[$ts.'_process'] = $this->formatear_filas($data, $config['numericos']);
+            // $result[$ts.'_process'] = $this->formatear_filas($data, $config['numericos']);
             $result[$ts] = $data;
             // $result[$ts."_cantidad"] = count($data);
         }
