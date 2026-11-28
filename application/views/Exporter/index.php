@@ -1,126 +1,94 @@
 
-EXPORTER
+<div class="container">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Exporter</div>
+    </div>
+    <div class="card-body">
+      <form id="form_export">
+        <div class="col-md-12">
+          <div class="form-group">
+            <label for="" class="form-label">Tablas</label>
+            <div class="d-flex align-center" style="gap: 2px 6px;">
+              <?php foreach ($tablas as $t): ?>
+                <label for="chck_<?= $t ?>" class="checkz">
+                  <input id="chck_<?= $t ?>" type="checkbox" name="tablas" value="<?= html_escape($t) ?>">
+                  <span class="iconz"></span>
+                  <span class="textz"><?= $t ?></span>
+                </label>
+              <?php endforeach; ?>
+            </div>
 
+          </div>
+        </div>
 
+        <div class="col-md-12">
+          <div class="form-group">
+            <label for="" class="form-label">Formato</label>
+            <label>
+              <select name="formato" class="form-control">
+                <option value="xlsx">Excel (.xlsx)</option>
+                <option value="csv">CSV</option>
+              </select>
+            </label>
+          </div>
+        </div>
 
-<form id="frm">
-  <fieldset>
-    <legend>Tablas</legend>
-    <?php foreach ($tablas as $t): ?>
-      <label><input type="checkbox" name="tablas[]" value="<?= html_escape($t) ?>"> <?= html_escape($t) ?></label>
-    <?php endforeach; ?>
-  </fieldset>
+        <div class="col-md-12 d-flex" style="gap: 2px 4px;">
+          <div class="form-group">
+            <label class="form-label">Desde</label>
+            <input type="date" name="fecha_desde" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Hasta</label>
+            <input type="date" name="fecha_hasta" class="form-control">
+          </div>
+        </div>
+        <div class="col-md-12">
+          <label><input type="checkbox" name="sin_duplicados" value="1"> Evitar filas duplicadas</label>
+        </div>
+        <div class="col-md-12">
+          <button type="submit" id="btn_export" class="btn btn-primary">
+            Procesar
+          </button>
+        </div>
+        <p id="mensaje"></p>
+      </form>
 
-  <p>
-    <label>Formato
-      <select name="formato">
-        <option value="xlsx">Excel (.xlsx)</option>
-        <option value="csv">CSV</option>
-      </select>
-    </label>
-  </p>
+    </div>
+    <div class="card-body">
+      <table class="table table-bordered">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Descripcion</th>
+            <th>Cant. Registros</th>
+            <th>Opcion</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>01</td>
+            <td>Creditos</td>
+            <td>1543 reg.</td>
+            <td>
+              <button class="btn btn-sm">
+                <i class="fe fe-download"></i> Descargar
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
 
-  <p>
-    <label>Desde <input type="date" name="fecha_desde"></label>
-    <label>Hasta <input type="date" name="fecha_hasta"></label>
-  </p>
-
-  <p>
-    <label>Estado
-      <select name="estado">
-        <option value="">(todos)</option>
-        <option value="pendiente">pendiente</option>
-        <option value="pagado">pagado</option>
-        <option value="anulado">anulado</option>
-      </select>
-    </label>
-    <label>Monto mín. <input type="number" step="0.01" name="monto_min"></label>
-    <label>Monto máx. <input type="number" step="0.01" name="monto_max"></label>
-  </p>
-
-  <p><label><input type="checkbox" name="sin_duplicados" value="1"> Evitar filas duplicadas</label></p>
-
-  <button type="submit" id="btn">Exportar</button>
-  <p id="mensaje"></p>
-</form>
 
 
 
 <script src="<?= base_url() ?>assets/plugins/sheetjs/dist/xlsx.full.min.js"></script>
-<script>
-const URL_DATOS = '<?= site_url("exportacion/datos") ?>';
-const frm = document.getElementById('frm');
-const btn = document.getElementById('btn');
-const mensaje = document.getElementById('mensaje');
-
-frm.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  btn.disabled = true;
-  mensaje.textContent = 'Obteniendo datos…';
-
-  try {
-    const datos = await pedirDatos(new FormData(frm));
-    await generarArchivos(datos.tablas, frm.formato.value);
-    mensaje.textContent = 'Exportación lista.';
-  } catch (error) {
-    mensaje.textContent = 'Error: ' + error.message;
-  } finally {
-    btn.disabled = false;
-  }
-});
-
-/* 1. Enviar filtros y recibir los datos (GET: no necesita token CSRF) */
-async function pedirDatos(formData) {
-  const params = new URLSearchParams();
-  for (const [clave, valor] of formData) {
-    if (valor !== '' && clave !== 'formato') params.append(clave, valor);
-  }
-
-  const respuesta = await fetch(`${URL_DATOS}?${params}`, { credentials: 'same-origin' });
-  const datos = await respuesta.json();
-  if (!respuesta.ok) throw new Error(datos.error || 'No se pudieron obtener los datos');
-  return datos;
-}
-
-/* 2. Un archivo por tabla */
-async function generarArchivos(tablas, formato) {
-  const fecha = new Date().toISOString().slice(0, 10);
-
-  for (const [nombre, { columnas, filas }] of Object.entries(tablas)) {
-    const archivo = `${nombre}_${fecha}`;
-    if (formato === 'xlsx') descargarXLSX(archivo, nombre, columnas, filas);
-    else descargarCSV(archivo, columnas, filas);
-
-    await new Promise(r => setTimeout(r, 300));   // evita que el navegador bloquee descargas seguidas
-  }
-}
-
-function descargarXLSX(archivo, nombreHoja, columnas, filas) {
-  const hoja  = XLSX.utils.aoa_to_sheet([columnas, ...filas]);
-  const libro = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(libro, hoja, nombreHoja.slice(0, 31));   // Excel limita el nombre a 31 caracteres
-  XLSX.writeFile(libro, archivo + '.xlsx');
-}
-
-function descargarCSV(archivo, columnas, filas) {
-  const hoja = XLSX.utils.aoa_to_sheet([columnas, ...filas.map(f => f.map(protegerFormula))]);
-  const csv  = XLSX.utils.sheet_to_csv(hoja, { FS: ';' });   // ';' es lo que Excel en español espera
-
-  // '\uFEFF' (BOM) hace que Excel muestre bien tildes y ñ
-  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-  const enlace = document.createElement('a');
-  enlace.href = URL.createObjectURL(blob);
-  enlace.download = archivo + '.csv';
-  enlace.click();
-  URL.revokeObjectURL(enlace.href);
-}
-
-/* Evita que Excel interprete un texto como fórmula al abrir el CSV */
-function protegerFormula(valor) {
-  const esTexto = typeof valor === 'string' && isNaN(Number(valor));
-  return esTexto && /^[=+\-@\t\r]/.test(valor) ? "'" + valor : valor;
-}
-</script>
+<script src="<?= base_url() ?>js_modules/controller/exporter.js"></script>
+<script src="<?= base_url('js_modules/exporter/index.js?v=2132131')?>"></script>
 
 <!-- <?php
     if (!empty($tablas)) {
