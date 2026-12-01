@@ -10,12 +10,12 @@ const exporter_routes = {
 }
 
 class Exporter extends Corex {
-    async get_data(data) {
-        return this.request(exporter_routes.get_data, { method: 'POST', body: data });
-    }
-    async update(data) {
-        return this.request(exporter_routes.update, { method: 'POST', body: data });
-    }
+  async get_data(data) {
+    return this.request(exporter_routes.get_data, { method: 'POST', body: data });
+  }
+  async update(data) {
+    return this.request(exporter_routes.update, { method: 'POST', body: data });
+  }
   async delete(id) {
     const formData = new FormData();
     formData.append('id', id);

@@ -66,7 +66,7 @@
             <th>Opcion</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody id="table_result">
           <tr>
             <td>01</td>
             <td>Creditos</td>

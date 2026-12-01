@@ -1,63 +1,94 @@
-const URL_DATOS = '<?= site_url("exportacion/datos") ?>';
-const frm = document.getElementById('form_export');
-const btn = document.getElementById('btn_export');
-const mensaje = document.getElementById('mensaje');
-const filtros_glob = {
-    anio: '',
-    mes: '',
-    fecha: '',
-    fecha_desde: '',
-    fecha_hasta: '',
-    limite: 5
-}
+"use strict";
+(function(d,w){
+    let form = d.getElementById('form_export');
+    let button_submit = d.getElementById('btn_export');
+    const FILTROS = {
+        anio: '',
+        mes: '',
+        fecha: '',
+        fecha_desde: '',
+        fecha_hasta: '',
+        limite: 1000
+    } 
 
-frm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    btn.disabled = true;
-    mensaje.textContent = 'Obteniendo datos…';
 
-    try {
-        // const datos = await pedirDatos(new FormData(frm));
-        // await generarArchivos(datos.tablas, frm.formato.value);
-        // mensaje.textContent = 'Exportación lista.';
+    d.addEventListener('DOMContentLoaded', evt => {
         
-        const myform = e.target;
-        const seleccionados = Array.from(
-            myform.querySelectorAll('input[name="tablas"]:checked')
-        ).map((checkbox) => checkbox.value);
 
-        const data = {
-            filtros: filtros_glob,
-            tablas: seleccionados
+    });
+
+    form?.addEventListener('submit', async evt => {
+        evt.preventDefault();
+        button_submit.disabled = true;
+        try {
+            const myform = evt.target;
+            const tablas_elegidas = Array.from(
+                myform.querySelectorAll(`input[name='tablas']:checked`)    
+            ).map((checkbox)=>checkbox.value);
+            const data_req = {
+                filtros: FILTROS,
+                tablas: tablas_elegidas
+            }
+            const {
+                ok, data, message
+            } = await exporter_api.get_data(JSON.stringify(data_req));
+            if (!ok) {
+                not.Aviso('', message || 'Error al procesar');
+            }
+
+            render_in_table(data);
+            // console.log('enviando...')
+            // console.log(data);
+
+        } catch (error) {
+            console.log(error)
+            not.Aviso('', error.message);
+        } finally {
+            button_submit.disabled = false;
         }
-        const req = await exporter_api.get_data(data);
-        console.log(req);
+    })
+    
+    function render_in_table(data) {
+        if (!data) {
+            console.log('[render_itb] Datos no encontrados');
+            return;
+        }
 
-        // let tablas = e.target.tablas
-        // console.log(seleccionados)
+        const table = d.getElementById('table_result');
+        if (!table) {
+            console.log('tabla no encontrada');
+            return;
+        }
+        let html = '';
+        Object.entries(data).forEach(([name, list], index) => {
+            if (!Array.isArray(list) || list.length === 0) {
+                return;
+            }
+            html += `
+                <tr>
+                    <td>${index+1}</td>
+                    <td>${name}</td>
+                    <td>${list.length}</td>
+                    <td>
+                        <button class="btn btn-sm">
+                            <i class="fe fe-download"></i>
+                            &nbsp;Descargar
+                        </button>
+                    </td>
+                </tr>
+            `;
+        });
+        table.innerHTML = html;
+        
 
-    } catch (error) {
-        mensaje.textContent = 'Error: ' + error.message;
-    } finally {
-        btn.disabled = false;
     }
-});
+    
 
-/* 1. Enviar filtros y recibir los datos (GET: no necesita token CSRF) */
-async function pedirDatos(formData) {
-  const params = new URLSearchParams();
-  for (const [clave, valor] of formData) {
-    if (valor !== '' && clave !== 'formato') params.append(clave, valor);
-  }
+    
 
-  const respuesta = await fetch(`${URL_DATOS}?${params}`, { credentials: 'same-origin' });
-  const datos = await respuesta.json();
-  if (!respuesta.ok) throw new Error(datos.error || 'No se pudieron obtener los datos');
-  return datos;
-}
-
-/* 2. Un archivo por tabla */
-async function generarArchivos(tablas, formato) {
+    // OLD CODE
+    /* 2. Un archivo por tabla */
+async function generar_archivos(tablas, formato) {
   const fecha = new Date().toISOString().slice(0, 10);
 
   for (const [nombre, { columnas, filas }] of Object.entries(tablas)) {
@@ -94,3 +125,4 @@ function protegerFormula(valor) {
     const esTexto = typeof valor === 'string' && isNaN(Number(valor));
     return esTexto && /^[=+\-@\t\r]/.test(valor) ? "'" + valor : valor;
 }
+})(document, window);

@@ -88,7 +88,13 @@ class Exporter extends CI_Controller {
             $result[$ts] = $data;
             // $result[$ts."_cantidad"] = count($data);
         }
-        echo json_encode($result);
+        // echo json_encode($result);
+        echo json_encode([
+            'success' => true,
+            'status' => 'OK',
+            'message' => 'Consulta completada.',
+            'result' => $result
+        ]);
 
         // $filtros = 
 
