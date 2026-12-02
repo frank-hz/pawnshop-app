@@ -5,10 +5,11 @@
       <div class="card-title">Exporter</div>
     </div>
     <div class="card-body">
-      <form id="form_export">
+      <form id="form_export" class="row">
         <div class="col-md-12">
           <div class="form-group">
-            <label for="" class="form-label">Tablas</label>
+            <label for="" class="form-label py-0">Tablas:</label>
+            <p class="py-0 my-0"><small>Las tablas seleccionadas se exportaran</small></p>
             <div class="d-flex align-center" style="gap: 2px 6px;">
               <?php foreach ($tablas as $t): ?>
                 <label for="chck_<?= $t ?>" class="checkz">
@@ -22,7 +23,7 @@
           </div>
         </div>
 
-        <div class="col-md-12">
+        <div class="col-md-4">
           <div class="form-group">
             <label for="" class="form-label">Formato</label>
             <label>
@@ -34,7 +35,7 @@
           </div>
         </div>
 
-        <div class="col-md-12 d-flex" style="gap: 2px 4px;">
+        <div class="col-md-4 d-flex" style="gap: 2px 4px;">
           <div class="form-group">
             <label class="form-label">Desde</label>
             <input type="date" name="fecha_desde" class="form-control">
@@ -44,9 +45,9 @@
             <input type="date" name="fecha_hasta" class="form-control">
           </div>
         </div>
-        <div class="col-md-12">
+        <!-- <div class="col-md-12">
           <label><input type="checkbox" name="sin_duplicados" value="1"> Evitar filas duplicadas</label>
-        </div>
+        </div> -->
         <div class="col-md-12">
           <button type="submit" id="btn_export" class="btn btn-primary">
             Procesar
@@ -56,7 +57,7 @@
       </form>
 
     </div>
-    <div class="card-body">
+    <div class="card-table">
       <table class="table table-bordered">
         <thead>
           <tr>
@@ -67,7 +68,7 @@
           </tr>
         </thead>
         <tbody id="table_result">
-          <tr>
+          <!-- <tr>
             <td>01</td>
             <td>Creditos</td>
             <td>1543 reg.</td>
@@ -76,6 +77,9 @@
                 <i class="fe fe-download"></i> Descargar
               </button>
             </td>
+          </tr> -->
+          <tr>
+            <td colspan="4" class="text-center">Sin datos.</td>
           </tr>
         </tbody>
       </table>
