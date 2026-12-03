@@ -44,9 +44,9 @@ class Exporter extends CI_Controller {
     }
 
     function index(){
-        $this->load->view('Layout/header');
+        // $this->load->view('Layout/header');
         $this->load->view('exporter/index', ['tablas' => array_keys(self::TABLAS)]);
-        $this->load->view('Layout/footer');
+        // $this->load->view('Layout/footer');
     }
     
     function test(){
