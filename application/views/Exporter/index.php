@@ -132,7 +132,8 @@
                         <small id="cnt">0 de 6 seleccionadas</small>
                         <button type="button" class="btn btn-sm" id="all">Seleccionar todas</button>
                     </div>
-                    <div class="row tables" id="tables"></div>
+                    <div class="row tables" id="tables_list"></div>
+                    <div id="tables_list_message"></div>
                 </div>
 
                 <div class="card-foot">
@@ -146,116 +147,6 @@
             <div id="msg"></div>
         </div>
 
-        <script>
-            (function () {
-                var T = [
-                    ["usuarios", "Usuarios", "Cuentas y perfiles"],
-                    ["pedidos", "Pedidos", "Órdenes de compra"],
-                    ["productos", "Productos", "Catálogo e inventario"],
-                    ["pagos", "Pagos", "Transacciones y facturas"],
-                    ["clientes", "Clientes", "Datos de contacto"],
-                    ["logs", "Registros de actividad", "Auditoría del sistema"],
-                ];
-                var $ = function (s, r) {
-                        return (r || document).querySelector(s);
-                    },
-                    $$ = function (s, r) {
-                        return Array.prototype.slice.call((r || document).querySelectorAll(s));
-                    };
-                var box = $("#tables");
-                T.forEach(function (t, i) {
-                    var c = document.createElement("div");
-                    c.className = "col-sm-6";
-                    c.style.marginBottom = "8px";
-                    c.innerHTML =
-                        '<label class="form-check" for="tb' +
-                        i +
-                        '"><input class="form-check-input" type="checkbox" name="tablas" id="tb' +
-                        i +
-                        '" value="' +
-                        t[0] +
-                        '"><span class="form-check-label"><b>' +
-                        t[1] +
-                        "</b><small>" +
-                        t[2] +
-                        "</small></span></label>";
-                    box.appendChild(c);
-                });
-                var y = new Date().getFullYear(),
-                    sel = $("#d5");
-                for (var i = 0; i < 8; i++) {
-                    var o = document.createElement("option");
-                    o.value = o.textContent = y - i;
-                    sel.appendChild(o);
-                }
-                var cks = function () {
-                    return $$('input[name="tablas"]');
-                };
-                function upd() {
-                    var n = cks().filter(function (c) {
-                        return c.checked;
-                    }).length;
-                    $("#cnt").textContent = n + " de " + T.length + " seleccionadas";
-                    $("#all").textContent = n === T.length ? "Quitar selección" : "Seleccionar todas";
-                    var f = $('input[name="fmt"]:checked').value.toUpperCase();
-                    $("#ext").textContent = "." + f.toLowerCase();
-                    $("#sum").textContent = n
-                        ? n + (n === 1 ? " tabla" : " tablas") + " · formato " + f
-                        : "Selecciona al menos una tabla";
-                }
-                $("#all").onclick = function () {
-                    var all = cks().every(function (c) {
-                        return c.checked;
-                    });
-                    cks().forEach(function (c) {
-                        c.checked = !all;
-                    });
-                    upd();
-                };
-                $$('input[name="tablas"],input[name="fmt"]').forEach(function (e) {
-                    e.addEventListener("change", upd);
-                });
-                $$('input[name="tf"]').forEach(function (r) {
-                    r.addEventListener("change", function () {
-                        $$(".filter-body").forEach(function (p) {
-                            p.classList.toggle("d-none", p.dataset.p !== r.value);
-                        });
-                    });
-                });
-                $("#f").addEventListener("reset", function () {
-                    setTimeout(function () {
-                        $$(".filter-body").forEach(function (p) {
-                            p.classList.toggle("d-none", p.dataset.p !== "fecha");
-                        });
-                        upd();
-                        $("#msg").innerHTML = "";
-                    });
-                });
-                $("#f").addEventListener("submit", function (e) {
-                    e.preventDefault();
-                    var nm = $("#nombre"),
-                        ok = true;
-                    nm.classList.toggle("err", !nm.value.trim());
-                    if (!nm.value.trim()) ok = false;
-                    if (
-                        !cks().some(function (c) {
-                            return c.checked;
-                        })
-                    )
-                        ok = false;
-                    if (!ok) {
-                        $("#msg").innerHTML =
-                            '<div class="toast" style="border-color:#dc2626">Indica un nombre de archivo y selecciona al menos una tabla.</div>';
-                        return;
-                    }
-                    $("#msg").innerHTML =
-                        '<div class="toast">Exportación lista: <b>' +
-                        nm.value.trim().replace(/[<>&]/g, "") +
-                        $("#ext").textContent +
-                        "</b> (demostración).</div>";
-                });
-                upd();
-            })();
-        </script>
+        <script src="<?= base_url('js_modules/exporter/index.js'); ?>"></script>
     </body>
 </html>
