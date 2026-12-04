@@ -196,7 +196,8 @@ body {
     color: var(--muted);
 }
 .sec {
-    padding: 20px 24px;
+    /* padding: 20px 24px; */
+    padding: 10px 24px;
     border-bottom: 1px solid var(--border);
 }
 .sec h2 {

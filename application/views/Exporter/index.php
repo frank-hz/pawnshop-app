@@ -10,7 +10,7 @@
     </head>
     <body>
         <div class="container">
-            <form class="card" id="f" novalidate>
+            <form class="card" id="form_export" novalidate>
                 <div class="card-head">
                     <!-- <h1>Exportar datos</h1>
                     <p>Configura el archivo, el periodo y las tablas que deseas descargar.</p> -->
@@ -19,7 +19,9 @@
                         <p>Exportador de Datos</p>
                     </div>
                 </div>
-
+                <div class="" style="display: flex; justify-content:center;padding: 5px 0;">
+                    <div id="msg"></div>
+                </div>
                 <!-- Archivo -->
                 <div class="sec">
                     <h2>Información del archivo</h2>
@@ -144,7 +146,7 @@
                     </div>
                 </div>
             </form>
-            <div id="msg"></div>
+            
         </div>
 
         <script src="<?= base_url('js_modules/exporter/index.js'); ?>"></script>
