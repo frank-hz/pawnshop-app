@@ -50,15 +50,16 @@
                         <div class="col-md-8">
                             <div class="fmt" role="radiogroup" aria-label="Formato de archivo">
                                 <div>
-                                    <input type="radio" name="fmt" id="f1" value="csv" checked /><label for="f1"
-                                        ><b>CSV</b><span>Texto plano</span></label
-                                    >
-                                </div>
-                                <div>
-                                    <input type="radio" name="fmt" id="f2" value="xlsx" /><label for="f2"
+                                    <input type="radio" name="fmt" id="f2" value="xlsx" checked /><label for="f2"
                                         ><b>XLSX</b><span>Excel</span></label
                                     >
                                 </div>
+                                <div>
+                                    <input type="radio" name="fmt" id="f1" value="csv" /><label for="f1"
+                                        ><b>CSV</b><span>Texto plano</span></label
+                                    >
+                                </div>
+                                
                                 <!-- <div>
                                     <input type="radio" name="fmt" id="f3" value="json" /><label for="f3"
                                         ><b>JSON</b><span>Estructurado</span></label
@@ -137,11 +138,17 @@
                     <div class="row tables" id="tables_list"></div>
                     <div id="tables_list_message"></div>
                 </div>
-
+                <div id="section_download" class="sec">
+                    <button id="btn_download" class="btn d-none" type="button">
+                        Descargar
+                    </button>
+                </div>
                 <div class="card-foot">
                     <span class="sum" id="sum"></span>
                     <div class="acts">
-                        <button type="reset" class="btn">Cancelar</button>
+                        <button id="btn_reset" type="reset" class="btn">
+                            Reset
+                        </button>
                         <button type="submit" class="btn btn-primary">Exportar datos</button>
                     </div>
                 </div>
@@ -149,6 +156,10 @@
             
         </div>
 
+        <script src="<?= base_url('js_modules/app.js'); ?>"></script>
+        <script src="<?= base_url('js_modules/controller/exporter.js'); ?>"></script>
+        <script src="<?= base_url() ?>assets/plugins/sheetjs/dist/xlsx.full.min.js"></script>
+	    <script src="<?= base_url() ?>assets/plugins/jszip.min.js"></script>
         <script src="<?= base_url('js_modules/exporter/index.js'); ?>"></script>
     </body>
 </html>

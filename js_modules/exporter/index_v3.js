@@ -146,7 +146,7 @@
         const hoja  = XLSX.utils.aoa_to_sheet([columnas, ...filas]);
         const libro = XLSX.utils.book_new();
         // Excel limita el nombre a 31 caracteres
-        XLSX.utils.book_append_sheet(libro, hoja, nombreHoja.slice(0, 31));   
+        XLSX.utils.book_append_sheet(libro, hoja, nombreHoja.slice(0, 31));
         XLSX.writeFile(libro, archivo + '.xlsx');
     }
 
