@@ -1,12 +1,13 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-theme="light">
     <head>
         <meta charset="utf-8" />
         <title>Exportar datos</title>
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <!-- <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" /> -->
         <link rel="stylesheet" href="<?= base_url('assets/fonts/Inter/inter.css'); ?>">
-        <link rel="stylesheet" href="<?= base_url('assets/css/exporter.css'); ?>">
+        <!-- <link rel="stylesheet" href="<?= base_url('assets/css/exporter.css'); ?>"> -->
+        <link rel="stylesheet" href="<?= base_url('assets/css/skn-style.css'); ?>">
     </head>
     <body>
         <div class="container">
@@ -50,14 +51,18 @@
                         <div class="col-md-8">
                             <div class="fmt" role="radiogroup" aria-label="Formato de archivo">
                                 <div>
-                                    <input type="radio" name="fmt" id="f2" value="xlsx" checked /><label for="f2"
-                                        ><b>XLSX</b><span>Excel</span></label
-                                    >
+                                    <input type="radio" name="formato" id="f1" value="xlsx" checked />
+                                    <label for="f1">
+                                        <b>XLSX</b>
+                                        <span>Excel</span>
+                                    </label>
                                 </div>
                                 <div>
-                                    <input type="radio" name="fmt" id="f1" value="csv" /><label for="f1"
-                                        ><b>CSV</b><span>Texto plano</span></label
-                                    >
+                                    <input type="radio" name="formato" id="f2" value="csv" />
+                                    <label for="f2">
+                                        <b>CSV</b>
+                                        <span>Texto plano</span>
+                                    </label>
                                 </div>
                                 
                                 <!-- <div>
@@ -132,19 +137,43 @@
                 <div class="sec">
                     <h2>Tablas a exportar</h2>
                     <div class="tbl-bar">
-                        <small id="cnt">0 de 6 seleccionadas</small>
-                        <button type="button" class="btn btn-sm" id="all">Seleccionar todas</button>
+                        <small id="tables_counter">0 de 6 seleccionadas</small>
+                        <button type="button" class="btn btn-sm" id="btn_all">Seleccionar todas</button>
                     </div>
-                    <div class="row tables" id="tables_list"></div>
-                    <div id="tables_list_message"></div>
+                    <div class="row tables" id="tables_list" style="padding-bottom:8px;">
+                        <div class="d-flex justy-center">
+                            <div class="d-flex align-i-center">
+                                <span class="spinner spinner-"></span>&nbsp;
+                                <small class="text-muted">Cargando</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="tables_log"></div>
                 </div>
-                <div id="section_download" class="sec">
+
+                <!-- <button class="btn" type="button" data-toggle="detalle" aria-expanded="false" aria-controls="detalle">Ver detalles</button> -->
+                <div id="section_download" class="reveal">
+                    <div class="reveal-inner" id="logge">
+                        <p>Contenido que aparece y desaparece.</p>
+                    </div>
+                </div>
+
+                <!-- <pre id="logg" class="json-box"></pre>
+                <div class="reveal" data-when="on">
+                    <div class="reveal-inner">
+                    <div class="field" style="margin-top:14px">
+                        <label class="lbl" for="ruc">RUC</label>
+                        <input id="ruc" class="form-control" placeholder="11 dígitos" />
+                    </div>
+                    </div>
+                </div> -->
+                <!-- <div id="section_download" class="sec">
                     <button id="btn_download" class="btn d-none" type="button">
                         Descargar
                     </button>
-                </div>
+                </div> -->
                 <div class="card-foot">
-                    <span class="sum" id="sum"></span>
+                    <span class="sum" id="resume"></span>
                     <div class="acts">
                         <button id="btn_reset" type="reset" class="btn">
                             Reset

@@ -2,6 +2,7 @@
 defined('BASEPATH') OR exit('No direct script access allowed');
 
 class Exporter extends CI_Controller {
+
     // maximo de registros procesador por tabla para evitar
     // desbordamiento de la memoria del server y navegador
     const MAX_FILAS = 50000;
@@ -40,8 +41,12 @@ class Exporter extends CI_Controller {
 
     function __construct(){
         parent::__construct();
+        if (!$this->session->userdata('pres_ses_sesion')) {
+            redirect(base_url().'Acceso','refresh');
+        }
         $this->load->model('ExporterModel');
     }
+    
 
     function index(){
         // $this->load->view('Layout/header');

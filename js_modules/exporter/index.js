@@ -1,20 +1,22 @@
 (function(d,w){
-    var TABLES = [
+    const TABLES = [
         ["creditos", "Creditos", "Cuentas y prestamos"],
         ["prendas", "Prendas", "Articulos en empeño"],
         ["clientes", "Clientes", "Datos de contacto"],
         ["pagos", "Pagos", "Transacciones y facturas"],
         ["pagos_detalle", "Pagos Detalle", "Detalle de pagos"],
     ];
-    var $ = function(sel, ctx) {
+
+    // Midlewares
+    const $ = function(sel, ctx) {
         return (ctx || document).querySelector(sel);
     }
-    var $$ = function(sel, ctx) {
+    const $$ = function(sel, ctx) {
         return Array.prototype.slice.call((ctx || document).querySelectorAll(sel));
     }
     
-    init_tables();    
-    // console.log(checkboxes());
+
+
     d.addEventListener('DOMContentLoaded', evt => {
         init_tables();
         init_select_anios();
@@ -23,10 +25,10 @@
     
 
     
-    var checkboxes = function(){
+    let checkboxs = function(){
         return $$('input[name="tablas"]');
     };
-    function set_message(message = ''){
+    function show_message(message = ''){
         let element = d.getElementById('msg');
         if (!element) {
             console.log('Elemento de mensajes no encontrado.');
@@ -37,13 +39,33 @@
     function init_tables(){
         const container = d.getElementById('tables_list');
         if (!container) {
-            console.log('');
-            const log = d.getElementById('tables_list_message');
+            const log = d.getElementById('tables_log');
             if (log) {
                 log.textContent = 'Tabla no encontrada';
             }
+            console.log('Tabla no encontrada');
             return;
         }
+
+        container.innerHTML = `
+            <div class="d-flex justy-center">
+                <div class="d-flex align-i-center">
+                    <span class="spinner spinner-"></span>&nbsp;
+                    <small class="text-muted">Cargando</small>
+                </div>
+            </div>
+        `;
+        if (TABLES.length === 0){
+            setTimeout(() => {
+                container.innerHTML = `
+                <div class="d-flex justy-center">
+                    <small class="text-muted">Sin Datos.</small>
+                </div>
+            `;
+            }, 500);
+            return;
+        }
+
         container.innerHTML = '';
         TABLES.forEach(function(t, i){
             var c = d.createElement('div');
@@ -76,43 +98,46 @@
     // Renderizar datos indicativos en la interfaz
     function update_ui(){
         // Tablas marcadas
-        var marcadas = checkboxes().filter(function(c){
+        let checkeds = checkboxs().filter(function(c){
             return c.checked;
         }).length;
 
         // Contador de lista de tablas
-        $('#cnt').textContent = marcadas + " de " + TABLES.length + " seleccionadas";
+        $('#tables_counter').textContent = checkeds + " de " + TABLES.length + " seleccionadas";
 
         // Activar boton de desmarcado total
-        $('#all').textContent = marcadas === TABLES.length ? "Quitar seleccion" : "Seleccionar todas";
+        $('#btn_all').textContent = checkeds === TABLES.length ? "Quitar seleccion" : "Seleccionar todas";
 
         // Formato
-        var formato = $('input[name="fmt"]:checked').value;
-        $('#ext').textContent = "." + formato;
+        let format = $('input[name="formato"]:checked').value;
+        $('#ext').textContent = "." + format;
 
         // Resumen de pie de pagina: "ejemp. 3 tablas - formato CSV"
-        $('#sum').textContent = marcadas 
-            ? marcadas + (marcadas === 1 ? " tabla" : " tablas") + " . formato " + formato.toUpperCase() : "Selecciona al menos una tabla";
+        $('#resume').textContent = checkeds 
+            ? checkeds + (checkeds === 1 ? " tabla" : " tablas") + " . formato " + format.toUpperCase() : "Selecciona al menos una tabla";
         
     }
-    // Evento: Seleccionar todas / Quitar seleccion
-    $('#all').onclick = function(){
-        // console.log(checkboxes())
-        if (checkboxes().length === 0) {
-            set_message('Tablas no encontradas.');
+
+
+
+    // EVENTOS
+    // Seleccionar todas / Quitar seleccion
+    $('#btn_all').onclick = function(){
+        if (checkboxs().length === 0) {
+            show_message('Tablas no encontradas.');
             return;
         }
-        var todasMarcadas = checkboxes().every(function(c){
+        let all_checked = checkboxs().every(function(c){
             return c.checked;
         });
-        checkboxes().forEach(function(c){
-            c.checked = !todasMarcadas;
+        checkboxs().forEach(function(c){
+            c.checked = !all_checked;
         });
         update_ui();
     }
 
-    // Evento: al marcar/desmarcar una tabla o cambiar el formato, se refresca la interfaz
-    $$('input[name="tablas"], input[name="fmt"]').forEach(function(el){
+    // al marcar/desmarcar una tabla o cambiar el formato, se refresca la interfaz
+    $$('input[name="tablas"], input[name="formato"]').forEach(function(el){
         el.addEventListener('change', update_ui);
     });
 
@@ -127,7 +152,7 @@
         })
     });
 
-    // Evento: reset formulario
+    // reset formulario
     $('#form_export').addEventListener('reset', function(){
         setTimeout(() => {
             $$('.filter-body').forEach(function(panel){
@@ -135,10 +160,10 @@
             });
         }, 0);
         update_ui();
-        set_message('');
+        show_message('');
     });
 
-    // EVENTO: Envio de formulario
+    // Envio de formulario
     $('#form_export').addEventListener('submit', function(evt){
         evt.preventDefault();
         try {
@@ -151,13 +176,13 @@
             if (!nombre) valido = false;
 
             // validacion 2: al menos una tabla marcada
-            var tablas_marcadas = checkboxes().some(function(c){
+            var tablas_marcadas = checkboxs().some(function(c){
                 return c.checked;
             });
             if (!tablas_marcadas) valido = false;
 
             if (!valido) {
-                set_message(`
+                show_message(`
                     <div class="toast" style="border-color:#dc2626">'
                         Indica un nombre de archivo y selecciona al menos una tabla. v2
                     </div>
@@ -165,7 +190,7 @@
                 return;
             }
 
-            const formato = $('input[name="fmt"]:checked').value;
+            const formato = $('input[name="formato"]:checked').value;
             var filtros = {
                 nombre:  nombre,
                 filtro:  $('input[name="tf"]:checked').value,
@@ -175,22 +200,39 @@
                 mes:     $("#d4").value,
                 anio:    $("#d5").value
             };
-            const tablas =  checkboxes().filter(function (c) { return c.checked; }).map(function (c) { return c.value; })
-            // set_message(JSON.stringify(datos));
-            console.log('process v0')
+
+
+            const tablas =  checkboxs().filter(function (c) {
+                return c.checked; 
+            }).map(function (c) { return c.value; });
+
             const datos = { filtros, tablas }
-            process_data(JSON.stringify(datos), formato);
+            $('#logge').innerHTML = JSON.stringify(datos);
+            console.log(datos)
+            handle_download_section(true);
+
+            setTimeout(() => {
+                handle_download_section(false);
+            }, 1200);
+            // process_data(JSON.stringify(datos), formato);
         } catch (error) {
             console.log(error)
         }
     });
 
 
+    document.addEventListener("click", e => {
+        const b = e.target.closest("[data-toggle]");
+        if (!b) return;
+        const t = document.getElementById(b.dataset.toggle);
+        b.setAttribute("aria-expanded", t.classList.toggle("is-open"));
+    });
+
     async function process_data(data_req, formato){
         try {
             console.log('process v1', formato)
             if (!w.exporter_api) {
-                set_message('Ocurrio un error inesperado.');
+                show_message('Ocurrio un error inesperado.');
                 console.log('Ocurrio un error inesperado.');
                 return;
             }
@@ -200,12 +242,12 @@
             } = await w.exporter_api.get_data(data_req);
             
             if (!ok) {
-                set_message('Ocurrio un error en el servidor.');
+                show_message('Ocurrio un error en el servidor.');
                 console.log('Ocurrio un error en el servidor.');
                 return;
             }
             if (!data || data.length === 0) {
-                set_message('Datos no encontrados.');
+                show_message('Datos no encontrados.');
                 console.log('Datos no encontrados.');
                 return;
             }
@@ -250,9 +292,24 @@
         }
     }
 
-    function create_xlsx(data, nombre){
-        console.log(data, nombre);
-        // return;
+
+    function handle_download_section(isActive = false, config = {html: ''}){
+        console.log('act: ', isActive)
+        const section_download = $('#section_download');
+        if (!section_download) {
+            show_message('Area de descarga no encontrado.');
+            console.log('Area de descarga no encontrado.');
+            return;
+        }
+
+
+        section_download.setAttribute('aria-expanded', isActive);
+        section_download.classList.toggle('is-open', isActive);
+
+        
+
+    }
+    function create_xlsx(data, nombre) {
         const page = XLSX.utils.json_to_sheet(data);
         const book = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(book, page, nombre);
@@ -261,8 +318,7 @@
         });
 
     }
-
-    const descargarBLOB = (blob, nombre) => {
+    function descargarBLOB(blob, nombre) {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
