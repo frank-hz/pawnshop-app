@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es" data-theme="light">
     <head>
-        <meta charset="utf-8" />
+        <meta charset="utipo_filtro-8" />
         <title>Exportar datos</title>
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <!-- <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" /> -->
@@ -35,15 +35,16 @@
                                     class="form-control"
                                     style="border-radius: 8px 0 0 8px"
                                     value="exportacion_datos"
-                                    autocomplete="off"
-                                />
+                                    autocomplete="off" />
                                 <span
                                     class="input-group-text"
                                     id="ext"
                                     style="border: 1px solid var(--border); border-left: 0; border-radius: 0 8px 8px 0"
-                                    >.csv</span
-                                >
+                                    >.xlsx</span>
                             </div>
+                            <small id="log_nombre" class="text-danger">
+                                
+                            </small>
                         </div>
                     </div>
                     <div class="row field">
@@ -76,6 +77,10 @@
                                     >
                                 </div> -->
                             </div>
+
+                            <small id="log_formato" class="text-danger">
+                                
+                            </small>
                         </div>
                     </div>
                 </div>
@@ -88,20 +93,20 @@
                         <div class="col-md-8">
                             <div class="seg" role="radiogroup" aria-label="Tipo de filtro por fecha">
                                 <div style="display: contents">
-                                    <input type="radio" name="tf" id="t1" value="fecha" checked /><label for="t1"
-                                        >Fecha específica</label
-                                    >
+                                    <input type="radio" name="tipo_filtro" id="t1" value="fecha" checked />
+                                    <label for="t1">Fecha específica</label>
                                 </div>
                                 <div style="display: contents">
-                                    <input type="radio" name="tf" id="t2" value="rango" /><label for="t2"
-                                        >Rango de fechas</label
-                                    >
+                                    <input type="radio" name="tipo_filtro" id="t2" value="rango" />
+                                    <label for="t2">Rango de fechas</label>
                                 </div>
                                 <div style="display: contents">
-                                    <input type="radio" name="tf" id="t3" value="mes" /><label for="t3">Mes</label>
+                                    <input type="radio" name="tipo_filtro" id="t3" value="mes" />
+                                    <label for="t3">Mes</label>
                                 </div>
                                 <div style="display: contents">
-                                    <input type="radio" name="tf" id="t4" value="anio" /><label for="t4">Año</label>
+                                    <input type="radio" name="tipo_filtro" id="t4" value="anio" />
+                                    <label for="t4">Año</label>
                                 </div>
                             </div>
 
@@ -112,12 +117,12 @@
                             <div class="filter-body d-none" data-p="rango">
                                 <div class="row">
                                     <div class="col-sm-6" style="margin-bottom: 8px">
-                                        <label class="hint" for="d2" style="margin: 0 0 6px">Desde</label
-                                        ><input type="date" id="d2" class="form-control" />
+                                        <label class="hint" for="d2" style="margin: 0 0 6px">Desde</label>
+                                        <input type="date" id="d2" class="form-control" />
                                     </div>
                                     <div class="col-sm-6">
-                                        <label class="hint" for="d3" style="margin: 0 0 6px">Hasta</label
-                                        ><input type="date" id="d3" class="form-control" />
+                                        <label class="hint" for="d3" style="margin: 0 0 6px">Hasta</label>
+                                        <input type="date" id="d3" class="form-control" />
                                     </div>
                                 </div>
                             </div>
@@ -148,14 +153,19 @@
                             </div>
                         </div>
                     </div>
-                    <div id="tables_log"></div>
+                    <small id="log_tablas" class="text-danger"></small>
                 </div>
 
                 <!-- <button class="btn" type="button" data-toggle="detalle" aria-expanded="false" aria-controls="detalle">Ver detalles</button> -->
                 <div id="section_download" class="reveal">
                     <div class="reveal-inner" id="logge">
-                        <p>Contenido que aparece y desaparece.</p>
+                        <button class="btn btn success">
+                            Descargar
+                        </button>
                     </div>
+                </div>
+                <div id="response" class="reveal">
+
                 </div>
 
                 <!-- <pre id="logg" class="json-box"></pre>

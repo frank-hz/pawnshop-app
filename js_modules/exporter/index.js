@@ -36,10 +36,23 @@
         }
         element.innerHTML = message;
     }
+    function show_log(el, message = ''){
+        const elems = {
+            'nombre': $('log_nombre'),
+            'formato': $('log_formato'),
+            'tablas': $('log_tablas'),
+        }
+        if (!elems[el]) {
+            console.log('log no encontrado.', el);
+            return;
+        }
+        
+        elems[el].textContent = message;
+    }
     function init_tables(){
         const container = d.getElementById('tables_list');
         if (!container) {
-            const log = d.getElementById('tables_log');
+            const log = d.getElementById('log_tables');
             if (log) {
                 log.textContent = 'Tabla no encontrada';
             }
@@ -68,7 +81,7 @@
 
         container.innerHTML = '';
         TABLES.forEach(function(t, i){
-            var c = d.createElement('div');
+            let c = d.createElement('div');
             c.className = 'col-sm-6';
             c.style.marginBottom = '8px';
             c.innerHTML = `
@@ -87,10 +100,10 @@
     }
     // Cargar los años del selector de años
     function init_select_anios(cantidad = 8){
-        var anioActual = new Date().getFullYear();
-        var selectAnio = $("#d5");
-        for (var i = 0; i < cantidad; i++) {
-            var opcion = d.createElement('option');
+        let anioActual = new Date().getFullYear();
+        let selectAnio = $("#d5");
+        for (let i = 0; i < cantidad; i++) {
+            let opcion = d.createElement('option');
             opcion.value = opcion.textContent = anioActual - i;
             selectAnio.appendChild(opcion);
         }
@@ -144,7 +157,7 @@
     // CAMBIO DE TIPO DE FILTRO DE FECHA
     // cada tab (fecha, rango, mes, anio) tiene dataset "data-p"
     // Se muestra solo el panel cuyo "data-p" coincida con el radio elegido
-    $$('input[name=tf]').forEach(function(radio){
+    $$('input[name="tipo_filtro"]').forEach(function(radio){
         radio.addEventListener('change', function(){
             $$('.filter-body').forEach(function(panel){
                 panel.classList.toggle("d-none", panel.dataset.p !== radio.value);
@@ -167,33 +180,45 @@
     $('#form_export').addEventListener('submit', function(evt){
         evt.preventDefault();
         try {
-            var input_nombre = $('#nombre');
-            var nombre = input_nombre.value.trim();
-            var valido = true;
+            let input_nombre = $('#nombre');
+            let nombre = input_nombre.value.trim();
+            let valido = true;
 
             // valdacion 1: nombre no debe ser vacio
             input_nombre.classList.toggle('err', !nombre);
-            if (!nombre) valido = false;
+            if (!nombre) {
+                valido = false;
+                show_log('nombre', 'Campo requerido');
+            }
 
             // validacion 2: al menos una tabla marcada
-            var tablas_marcadas = checkboxs().some(function(c){
+            let tables_checkeds = checkboxs().some(function(c){
                 return c.checked;
             });
-            if (!tablas_marcadas) valido = false;
+            if (!tables_checkeds) {
+                valido = false;
+                show_log('tablas', 'Seleccion requerida.')
+            }
 
+            // validacion 3: formatos
+            let formato = $('input[name="formato"]:checked').value;
+            if (!formato || !['xlsx', 'csv'].includes(formato)) {
+                valido = false;
+                show_log('formato', 'Formato no valido.');
+            }
             if (!valido) {
                 show_message(`
-                    <div class="toast" style="border-color:#dc2626">'
-                        Indica un nombre de archivo y selecciona al menos una tabla. v2
+                    <div class="toast warn border-warn">
+                        Existen datos incompletos o erroneos.
                     </div>
                 `);
                 return;
             }
 
-            const formato = $('input[name="formato"]:checked').value;
-            var filtros = {
+            
+            let filtros = {
                 nombre:  nombre,
-                filtro:  $('input[name="tf"]:checked').value,
+                filtro:  $('input[name="tipo_filtro"]:checked').value,
                 fecha:   $("#d1").value,
                 desde:   $("#d2").value,  
                 hasta:   $("#d3").value,
@@ -293,18 +318,20 @@
     }
 
 
+    // 
+
+    // muestra/oculta la seccion de descarga
     function handle_download_section(isActive = false, config = {html: ''}){
-        console.log('act: ', isActive)
-        const section_download = $('#section_download');
-        if (!section_download) {
+        const section = $('#section_download');
+        if (!section) {
             show_message('Area de descarga no encontrado.');
             console.log('Area de descarga no encontrado.');
             return;
         }
 
 
-        section_download.setAttribute('aria-expanded', isActive);
-        section_download.classList.toggle('is-open', isActive);
+        section.setAttribute('aria-expanded', isActive);
+        section.classList.toggle('is-open', isActive);
 
         
 
