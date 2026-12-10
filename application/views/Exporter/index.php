@@ -27,7 +27,9 @@
                 <div class="sec">
                     <h2>Información del archivo</h2>
                     <div class="row field">
-                        <label class="col-md-4 lbl" for="nombre">Nombre del archivo</label>
+                        <label class="col-md-4 lbl" for="nombre">
+                            Nombre del archivo
+                        </label>
                         <div class="col-md-8">
                             <div class="input-group">
                                 <input
@@ -43,6 +45,23 @@
                                     >.xlsx</span>
                             </div>
                             <small id="log_nombre" class="text-danger">
+                                
+                            </small>
+                        </div>
+                    </div>
+                    <div class="row field">
+                        <label class="col-md-4 lbl" for="limite">
+                            Limite
+                        </label>
+                        <div class="col-md-4">
+                            <input
+                                id="limite" 
+                                type="number" 
+                                step="any"
+                                class="form-control" 
+                                value="5"
+                                autocomplete="off" />
+                            <small id="log_limite" class="text-danger">
                                 
                             </small>
                         </div>
@@ -157,16 +176,7 @@
                 </div>
 
                 <!-- <button class="btn" type="button" data-toggle="detalle" aria-expanded="false" aria-controls="detalle">Ver detalles</button> -->
-                <div id="section_download" class="reveal">
-                    <div class="reveal-inner" id="logge">
-                        <button class="btn btn success">
-                            Descargar
-                        </button>
-                    </div>
-                </div>
-                <div id="response" class="reveal">
-
-                </div>
+                
 
                 <!-- <pre id="logg" class="json-box"></pre>
                 <div class="reveal" data-when="on">
@@ -192,6 +202,25 @@
                     </div>
                 </div>
             </form>
+
+            <div id="section_download" class="reveal">
+                <div class="reveal-inner">
+                    <div class="card">
+                        <div class="sec download-section">
+                            <div>
+                                <div class="ds-title">Proceso completado</div>
+                                <div id="label_download_resp" class="ds-text">
+                                    <span id="files_cnt">00</span> 
+                                    archivos en formato <b id="files_fmt">---</b>.
+                                </div>
+                            </div>
+                            <button id="btn_download" class="btn btn-success">
+                                Descargar (.zip)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
             
         </div>
 

@@ -5,7 +5,8 @@
     --surface: #fff;
     --text: #0f172a;
     --muted: #64748b;
-    --border: #e2e8f0;
+    /* --border: #e2e8f0; */
+    --border: #d7dfea;
     --field: #fff;
     --soft: #f1f5f9;
     --primary: #1d5ff5;
@@ -14,6 +15,7 @@
     --warn1: #d97706;
     --warn: #f49f04;
     --danger: #d62828;
+    --info: #16a6b6;
     --sel: #eff4ff;
     --r: 8px;
     --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
@@ -160,7 +162,8 @@ body {
 .btn-success:hover,
 .btn-danger:hover {
     filter: brightness(1.1);
-    background: inherit;
+    background: var(--ok);
+    /* background: inherit; */
 }
 .btn-outline {
     background: transparent;
@@ -865,6 +868,9 @@ textarea.form-control {
 .toast.warn {
     border-left-color: var(--warn);
 }
+.toast.info {
+    border-left-color: var(--info);
+}
 .toast .x {
     margin-left: auto;
     background: 0;
@@ -876,6 +882,9 @@ textarea.form-control {
 }
 .border-warn {
     border-color: var(--warn);
+}
+.border-info {
+    border-color: var(--info);
 }
 .alert {
     padding: 10px 14px;
@@ -1008,7 +1017,8 @@ textarea.form-control {
     border: 1px solid var(--border);
     border-radius: 12px;
     box-shadow: var(--shadow);
-    margin-bottom: 20px;
+    /* margin-bottom: 20px; */
+    margin-bottom: 5px;
 }
 .card-head {
     padding: 16px 24px;
@@ -1210,4 +1220,25 @@ textarea.form-control {
         opacity .25s ease .05s,
         transform .3s ease,
         visibility 0s;
+}
+.download-section {
+    padding: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    border-radius: 5px;
+    border: 1px solid var(--ok);
+
+}
+.ds-title {
+    font-weight: 600;
+    font-size: 14;
+    color: var(--ok);
+
+}
+.ds-text {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
 }

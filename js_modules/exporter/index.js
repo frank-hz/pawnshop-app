@@ -6,6 +6,7 @@
         ["pagos", "Pagos", "Transacciones y facturas"],
         ["pagos_detalle", "Pagos Detalle", "Detalle de pagos"],
     ];
+    const FORMATOS = ['xlsx', 'csv'];
 
     // Midlewares
     const $ = function(sel, ctx) {
@@ -14,8 +15,15 @@
     const $$ = function(sel, ctx) {
         return Array.prototype.slice.call((ctx || document).querySelectorAll(sel));
     }
-    
-
+    const checkboxs = function(){
+        return $$('input[name="tablas"]');
+    };
+    const LOG_ELEMENTS = {
+        'nombre' : $('#log_nombre'),
+        'formato': $('#log_formato'),
+        'tablas' : $('#log_tablas'),
+    }
+    let download_data = null;
 
     d.addEventListener('DOMContentLoaded', evt => {
         init_tables();
@@ -25,30 +33,123 @@
     
 
     
-    let checkboxs = function(){
-        return $$('input[name="tablas"]');
-    };
-    function show_message(message = ''){
-        let element = d.getElementById('msg');
-        if (!element) {
-            console.log('Elemento de mensajes no encontrado.');
+    
+    
+
+
+
+    // EVENTOS
+    // Seleccionar todas / Quitar seleccion
+    $('#btn_all').onclick = function(){
+        if (checkboxs().length === 0) {
+            show_message('Tablas no encontradas.');
             return;
         }
-        element.innerHTML = message;
+        let all_checked = checkboxs().every(function(c){
+            return c.checked;
+        });
+        checkboxs().forEach(function(c){
+            c.checked = !all_checked;
+        });
+        update_ui();
     }
-    function show_log(el, message = ''){
-        const elems = {
-            'nombre': $('log_nombre'),
-            'formato': $('log_formato'),
-            'tablas': $('log_tablas'),
-        }
-        if (!elems[el]) {
-            console.log('log no encontrado.', el);
+
+    // al marcar/desmarcar una tabla o cambiar el formato, se refresca la interfaz
+    $$('input[name="tablas"], input[name="formato"]').forEach(function(el){
+        el.addEventListener('change', update_ui);
+    });
+
+    // CAMBIO DE TIPO DE FILTRO DE FECHA
+    // cada tab (fecha, rango, mes, anio) tiene dataset "data-p"
+    // Se muestra solo el panel cuyo "data-p" coincida con el radio elegido
+    $$('input[name="tipo_filtro"]').forEach(function(radio){
+        radio.addEventListener('change', function(){
+            $$('.filter-body').forEach(function(panel){
+                panel.classList.toggle("d-none", panel.dataset.p !== radio.value);
+            });
+        })
+    });
+
+    // reset formulario
+    $('#form_export').addEventListener('reset', function(){
+        setTimeout(() => {
+            $$('.filter-body').forEach(function(panel){
+                panel.classList.toggle('d-done', panel.dataset.p !== "fecha");
+            });
+        }, 0);
+        update_ui();
+        show_message('');
+    });
+
+    // Envio de formulario
+    $('#form_export').addEventListener('submit', async function(evt){
+        evt.preventDefault();
+        clear_logs();
+        show_message('');
+        handle_download_section(false);
+
+        const submitter = evt.submitter;
+        const { valido, nombre, tablas, formato } = validate_form();
+        if (!valido) {
+            show_message(`<div class="toast warn border-warn">Existen datos incompletos o erroneos.</div>`);
             return;
         }
+
+        const payload = {
+            filtros: {
+                nombre,
+                filtro: $('input[name="tipo_filtro"]:checked')?.value,
+                fecha:  $('#d1').value,
+                fecha_desde:  $('#d2').value,
+                fecha_hasta:  $('#d3').value,
+                mes:    $('#d4').value,
+                anio:   $('#d5').value,
+                limite: $('#limite') ? $('#limite').value : 0
+            },
+            tablas,
+        };
         
-        elems[el].textContent = message;
+        
+        if (submitter) submitter.disabled = true;
+            
+        try {
+            await process_data(payload, formato, nombre);
+        } catch (error) {
+            
+        } finally {
+            setTimeout(() => {
+                submitter.disabled = false;
+            }, 1000);
+        }
+    });
+
+
+
+
+
+
+
+    // F U N C T I O N S
+
+    // Valida el formulario completo
+    function validate_form() {
+        const input_nombre = $('#nombre');
+        const nombre  = input_nombre.value.trim();
+        const tablas  = get_checked_tables();
+        const formato = $('input[name="formato"]:checked')?.value;
+
+        const errors = {};
+        if (!nombre)                       errors.nombre  = 'Campo requerido';
+        if (!tablas.length)                errors.tablas  = 'Selección requerida.';
+        if (!FORMATOS.includes(formato))   errors.formato = 'Formato no válido.';
+
+        input_nombre.classList.toggle('err', 'nombre' in errors);
+        Object.entries(errors).forEach(([campo, msg]) => show_log(campo, msg));
+
+        return { valido: !Object.keys(errors).length, nombre, tablas, formato };
     }
+
+    // Cargar tablas seleccionables
     function init_tables(){
         const container = d.getElementById('tables_list');
         if (!container) {
@@ -98,16 +199,23 @@
         });
 
     }
+
     // Cargar los años del selector de años
     function init_select_anios(cantidad = 8){
         let anioActual = new Date().getFullYear();
         let selectAnio = $("#d5");
+        
+        selectAnio.innerHTML = `
+            <option value="">-Elegir-</option>
+        `;
+
         for (let i = 0; i < cantidad; i++) {
             let opcion = d.createElement('option');
             opcion.value = opcion.textContent = anioActual - i;
             selectAnio.appendChild(opcion);
         }
     }
+
     // Renderizar datos indicativos en la interfaz
     function update_ui(){
         // Tablas marcadas
@@ -131,209 +239,132 @@
         
     }
 
-
-
-    // EVENTOS
-    // Seleccionar todas / Quitar seleccion
-    $('#btn_all').onclick = function(){
-        if (checkboxs().length === 0) {
-            show_message('Tablas no encontradas.');
+    // Mostrar mensaje de alerta
+    function show_message(message = ''){
+        let element = d.getElementById('msg');
+        if (!element) {
+            console.log('Elemento de mensajes no encontrado.');
             return;
         }
-        let all_checked = checkboxs().every(function(c){
-            return c.checked;
-        });
-        checkboxs().forEach(function(c){
-            c.checked = !all_checked;
-        });
-        update_ui();
+        element.innerHTML = message;
+        element.focus({preventScroll: true});
     }
 
-    // al marcar/desmarcar una tabla o cambiar el formato, se refresca la interfaz
-    $$('input[name="tablas"], input[name="formato"]').forEach(function(el){
-        el.addEventListener('change', update_ui);
-    });
-
-    // CAMBIO DE TIPO DE FILTRO DE FECHA
-    // cada tab (fecha, rango, mes, anio) tiene dataset "data-p"
-    // Se muestra solo el panel cuyo "data-p" coincida con el radio elegido
-    $$('input[name="tipo_filtro"]').forEach(function(radio){
-        radio.addEventListener('change', function(){
-            $$('.filter-body').forEach(function(panel){
-                panel.classList.toggle("d-none", panel.dataset.p !== radio.value);
-            });
-        })
-    });
-
-    // reset formulario
-    $('#form_export').addEventListener('reset', function(){
-        setTimeout(() => {
-            $$('.filter-body').forEach(function(panel){
-                panel.classList.toggle('d-done', panel.dataset.p !== "fecha");
-            });
-        }, 0);
-        update_ui();
-        show_message('');
-    });
-
-    // Envio de formulario
-    $('#form_export').addEventListener('submit', function(evt){
-        evt.preventDefault();
-        try {
-            let input_nombre = $('#nombre');
-            let nombre = input_nombre.value.trim();
-            let valido = true;
-
-            // valdacion 1: nombre no debe ser vacio
-            input_nombre.classList.toggle('err', !nombre);
-            if (!nombre) {
-                valido = false;
-                show_log('nombre', 'Campo requerido');
-            }
-
-            // validacion 2: al menos una tabla marcada
-            let tables_checkeds = checkboxs().some(function(c){
-                return c.checked;
-            });
-            if (!tables_checkeds) {
-                valido = false;
-                show_log('tablas', 'Seleccion requerida.')
-            }
-
-            // validacion 3: formatos
-            let formato = $('input[name="formato"]:checked').value;
-            if (!formato || !['xlsx', 'csv'].includes(formato)) {
-                valido = false;
-                show_log('formato', 'Formato no valido.');
-            }
-            if (!valido) {
-                show_message(`
-                    <div class="toast warn border-warn">
-                        Existen datos incompletos o erroneos.
-                    </div>
-                `);
-                return;
-            }
-
-            
-            let filtros = {
-                nombre:  nombre,
-                filtro:  $('input[name="tipo_filtro"]:checked').value,
-                fecha:   $("#d1").value,
-                desde:   $("#d2").value,  
-                hasta:   $("#d3").value,
-                mes:     $("#d4").value,
-                anio:    $("#d5").value
-            };
-
-
-            const tablas =  checkboxs().filter(function (c) {
-                return c.checked; 
-            }).map(function (c) { return c.value; });
-
-            const datos = { filtros, tablas }
-            $('#logge').innerHTML = JSON.stringify(datos);
-            console.log(datos)
-            handle_download_section(true);
-
-            setTimeout(() => {
-                handle_download_section(false);
-            }, 1200);
-            // process_data(JSON.stringify(datos), formato);
-        } catch (error) {
-            console.log(error)
+    // Mostrar errores
+    function show_log(el, message = ''){
+        if (el === 'all' || el === '*') {
+            clear_logs();
+            return;
         }
-    });
+        const target = LOG_ELEMENTS[el];
+        if (!target) {
+            console.warn('Log no encontrado.', el);
+            return;
+        }
+
+        LOG_ELEMENTS[el].textContent = message;
+    }
+    function clear_logs(){
+        Object.values(LOG_ELEMENTS).forEach(el => {
+            if (el) { el.textContent = ''; }
+        });
+    }
+
+    // Obtener las tablas seleccionadas
+    function get_checked_tables() {
+        return checkboxs().filter(c => c.checked).map(c => c.value);
+    }
 
 
-    document.addEventListener("click", e => {
-        const b = e.target.closest("[data-toggle]");
-        if (!b) return;
-        const t = document.getElementById(b.dataset.toggle);
-        b.setAttribute("aria-expanded", t.classList.toggle("is-open"));
-    });
-
-    async function process_data(data_req, formato){
+    async function process_data(payload, formato, nombre = 'exportacion') {
         try {
-            console.log('process v1', formato)
-            if (!w.exporter_api) {
-                show_message('Ocurrio un error inesperado.');
-                console.log('Ocurrio un error inesperado.');
-                return;
-            }
-            console.log('process v2')
-            const {
-                ok, data, message
-            } = await w.exporter_api.get_data(data_req);
-            
+            if (!w.exporter_api) throw new Error('exporter_api no disponible');
+
+            const { ok, data, message } = await w.exporter_api.get_data(JSON.stringify(payload));
             if (!ok) {
-                show_message('Ocurrio un error en el servidor.');
-                console.log('Ocurrio un error en el servidor.');
+                show_message(message || 'Ocurrio un error en el servidor.');
                 return;
             }
-            if (!data || data.length === 0) {
-                show_message('Datos no encontrados.');
-                console.log('Datos no encontrados.');
+            // console.log(data, Object.keys(data).length);
+            // if (!data || data === undefined || data.length === 0) {
+            //     show_message(`<div class="toast info border-warn">Datos no encontrados x.</div>`);
+            //     return;
+            // }
+
+            const grupos = Object.entries(data ?? {}).filter(([, rows]) => rows?.length);
+            if (!grupos.length) {
+                // show_message('Datos no encontrados.');
+                show_message(`<div class="toast info border-info">Datos no encontrados x.</div>`);
                 return;
             }
 
 
             const zip = new JSZip();
-            for (const [nombre_grupo, sub] of Object.entries(data)) {
-                // const [nombre, {cols, files}] of Object.entries(sub);
-                // console.log(nombre);
-                // console.log(cols);
-                // console.log(files);
-                const nombre   = nombre_grupo;
-                const archivo  = `${nombre}.${formato}`;
-                const columnas = Object.keys(sub[0]);
-                const config = {
-                    nombre_grupo, archivo, columnas
-                }
-                // console.log(Object.keys(sub[0]))
-                if (formato === 'xlsx'){
-                    const file = create_xlsx(sub, nombre);
-                    console.log(file)
-                    zip.file(archivo, file, nombre);
-                } else {
-                    console.log('nada');
-                }
-
-                const blob = await zip.generateAsync({
-                    type: 'blob',
-                    compression: 'DEFLATE',
-                    compressionOptions: { leve: 6 }
-                });
-                
-                const btn_download = d.getElementById('btn_download');
-                console.log('btx')
-                btn_download?.classList.remove('d-none');
-                btn_download?.addEventListener('click', evt => {
-                    descargarBLOB(blob, 'exportacion.zip');
-                });
+            let counter = 0;
+            for (const [nombre, rows] of grupos) {
+                // console.log(nombre, rows.length);
+                zip.file(`${nombre}.${formato}`, BUILDERS[formato](rows, nombre));
+                counter++;
             }
+
+            const blob = await zip.generateAsync({
+                type: 'blob',
+                compression: 'DEFLATE',
+                compressionOptions: { level: 6 },
+            });
+
+
+            handle_download_section(true, {
+                blob, 
+                filename: `${nombre}.zip`,
+                message: `<b>${counter <= 9 ? '0'+counter : counter}</b> archivos en formato <b>${formato}</b>.`
+            });
         } catch (error) {
-            console.log(error)
+            console.log(error)   
         }
     }
 
-
-    // 
-
-    // muestra/oculta la seccion de descarga
-    function handle_download_section(isActive = false, config = {html: ''}){
-        const section = $('#section_download');
-        if (!section) {
-            show_message('Area de descarga no encontrado.');
-            console.log('Area de descarga no encontrado.');
-            return;
-        }
+    
+    $('#btn_download')?.addEventListener('click', evt => {
+        descargarBLOB();
+    });
 
 
-        section.setAttribute('aria-expanded', isActive);
-        section.classList.toggle('is-open', isActive);
-
+    const BUILDERS = {
+        xlsx: (rows, nombre) => create_xlsx(rows, nombre),
+        csv:  (rows) => to_csv(rows),
+    };
+    // Administra el area de descarga
+    // @isActive: define si se muestra/oculta
+    // @data: datos BLOB del archivo generado
+    function handle_download_section(isActive = false, data = null){
         
+        try {
+            const section = $('#section_download');
+            const button  = $('#btn_download');
+            const label   = $('#label_download_resp');
+
+            if (!section || !button) {
+                show_message('Ocurrio un error al procesar el archivo.');
+                console.log('Ocurrio un error al procesar el archivo.');
+                return;
+            }
+            
+            download_data = isActive ? data : null;
+            
+
+            section.setAttribute('aria-expanded', isActive);
+            section.classList.toggle('is-open', isActive);
+            button.disabled = !isActive;
+            if (data?.message) {
+                console.log(data.message);
+                if (label) {
+                    label.innerHTML = data.message; 
+                } 
+            }
+        } catch (error) {
+            console.log(error);
+        }
 
     }
     function create_xlsx(data, nombre) {
@@ -345,7 +376,15 @@
         });
 
     }
-    function descargarBLOB(blob, nombre) {
+    function to_csv(rows) {
+        const cols = Object.keys(rows[0]);
+        const esc  = v => `"${String(v ?? '').replaceAll('"', '""')}"`;
+        return [
+            cols.map(esc).join(','),
+            ...rows.map(r => cols.map(c => esc(r[c])).join(',')),
+        ].join('\n');
+    }
+    function descargarBLOB_v1(blob, nombre) {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -356,6 +395,23 @@
         URL.revokeObjectURL(url);
     }
 
+    function descargarBLOB() {
+        const { blob, filename } = download_data;
+        if (!blob) {
+            show_message('Archivo no encontrado.');
+            console.log('Archivo no encontrado.');
+            return;
+        }
+
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+    }
     
 
 })(document, window);
