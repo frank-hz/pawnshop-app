@@ -4,17 +4,36 @@
         <meta charset="utipo_filtro-8" />
         <title>Exportar datos</title>
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-        <!-- <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" /> -->
         <link rel="stylesheet" href="<?= base_url('assets/fonts/Inter/inter.css'); ?>">
-        <!-- <link rel="stylesheet" href="<?= base_url('assets/css/exporter.css'); ?>"> -->
-        <link rel="stylesheet" href="<?= base_url('assets/css/skn-style.css'); ?>">
+        <link rel="stylesheet" href="<?= base_url('assets/css/covenant.css'); ?>">
     </head>
     <body>
-        <div class="container">
+        <div class="container" style="padding-top:10px;">
+            <div class="card">
+                <div class="sec d-flex" style="justify-content: flex-end;border-bottom:none;">
+                    <a href="<?= base_url(); ?>" class="btn btn-secondary">Ir al Sistema</a>
+                </div>
+            </div>
+            <div id="section_download" class="reveal" tabindex="-1" style="margin-bottom: 2px;">
+                <div class="reveal-inner">
+                    <div class="card">
+                        <div class="sec download-section">
+                            <div>
+                                <div class="ds-title">Proceso completado</div>
+                                <div id="label_download_resp" class="ds-text">
+                                    <span id="files_cnt">00</span> 
+                                    archivos en formato <b id="files_fmt">---</b>.
+                                </div>
+                            </div>
+                            <button id="btn_download" class="btn btn-success">
+                                Descargar (.zip)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
             <form class="card" id="form_export" novalidate>
                 <div class="card-head">
-                    <!-- <h1>Exportar datos</h1>
-                    <p>Configura el archivo, el periodo y las tablas que deseas descargar.</p> -->
                     <div class="card-logo">
                         <img src="<?= base_url('assets/images/logo-minify.webp') ?>" width="auto" alt="logo-electrocash">
                         <p>Exportador de Datos</p>
@@ -111,6 +130,14 @@
                         <div class="col-md-4 lbl">Tipo de filtro</div>
                         <div class="col-md-8">
                             <div class="seg" role="radiogroup" aria-label="Tipo de filtro por fecha">
+                                <!-- <div style="display: contents">
+                                    <input type="radio" name="tipo_filtro" id="t5" value="ult_semana" checked />
+                                    <label for="t5">Ultima Semana</label>
+                                </div>
+                                <div style="display: contents">
+                                    <input type="radio" name="tipo_filtro" id="t6" value="ult_quincena" checked />
+                                    <label for="t6">Ult. 15na</label>
+                                </div> -->
                                 <div style="display: contents">
                                     <input type="radio" name="tipo_filtro" id="t1" value="fecha" checked />
                                     <label for="t1">Fecha específica</label>
@@ -161,7 +188,7 @@
                 <div class="sec">
                     <h2>Tablas a exportar</h2>
                     <div class="tbl-bar">
-                        <small id="tables_counter">0 de 6 seleccionadas</small>
+                        <small id="tables_counter">0 seleccionadas</small>
                         <button type="button" class="btn btn-sm" id="btn_all">Seleccionar todas</button>
                     </div>
                     <div class="row tables" id="tables_list" style="padding-bottom:8px;">
@@ -174,26 +201,15 @@
                     </div>
                     <small id="log_tablas" class="text-danger"></small>
                 </div>
-
-                <!-- <button class="btn" type="button" data-toggle="detalle" aria-expanded="false" aria-controls="detalle">Ver detalles</button> -->
-                
-
-                <!-- <pre id="logg" class="json-box"></pre>
-                <div class="reveal" data-when="on">
+                <div id="progress_bar" class="reveal">
                     <div class="reveal-inner">
-                    <div class="field" style="margin-top:14px">
-                        <label class="lbl" for="ruc">RUC</label>
-                        <input id="ruc" class="form-control" placeholder="11 dígitos" />
+                        <div class="progress indet"><i></i></div>
                     </div>
-                    </div>
-                </div> -->
-                <!-- <div id="section_download" class="sec">
-                    <button id="btn_download" class="btn d-none" type="button">
-                        Descargar
-                    </button>
-                </div> -->
+                </div>
                 <div class="card-foot">
-                    <span class="sum" id="resume"></span>
+                    <span class="sum" id="resume">
+                        Selecciona al menos una tabla
+                    </span>
                     <div class="acts">
                         <button id="btn_reset" type="reset" class="btn">
                             Reset
@@ -203,24 +219,7 @@
                 </div>
             </form>
 
-            <div id="section_download" class="reveal">
-                <div class="reveal-inner">
-                    <div class="card">
-                        <div class="sec download-section">
-                            <div>
-                                <div class="ds-title">Proceso completado</div>
-                                <div id="label_download_resp" class="ds-text">
-                                    <span id="files_cnt">00</span> 
-                                    archivos en formato <b id="files_fmt">---</b>.
-                                </div>
-                            </div>
-                            <button id="btn_download" class="btn btn-success">
-                                Descargar (.zip)
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            
             
         </div>
 

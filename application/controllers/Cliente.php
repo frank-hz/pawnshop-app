@@ -29,7 +29,8 @@
 			if ( $permiso && $permiso->codigo == 'P' ) {
 				$data['tipo_doc'] = $this->TipoDocumentoModel->consulta('rest');
 				$this->load->view("Layout/header.php");
-				$this->load->view("Cliente/registro.php", $data);
+				// $this->load->view("Cliente/registro.php", $data);
+				$this->load->view("Cliente/create.php", $data);
 				$this->load->view("Layout/footer.php");
 			}else{
 				$data['titulo'] = 'Permisos insuficientes';

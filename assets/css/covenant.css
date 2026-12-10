@@ -51,6 +51,7 @@
 }
 html {
     scroll-padding-top: env(safe-area-inset-top, 0px);
+    scroll-behavior: smooth;
 }
 *,
 *::before,
@@ -116,6 +117,7 @@ body {
 
 /* ============ BOTONES ============ */
 .btn {
+    text-decoration: none;
     display: inline-flex;
     align-items: center;
     justify-content: center;

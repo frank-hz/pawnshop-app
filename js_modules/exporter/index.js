@@ -55,8 +55,17 @@
     }
 
     // al marcar/desmarcar una tabla o cambiar el formato, se refresca la interfaz
-    $$('input[name="tablas"], input[name="formato"]').forEach(function(el){
-        el.addEventListener('change', update_ui);
+    // $$('input[name="tablas"], input[name="formato"]').forEach(function(el){
+    //     el.addEventListener('change', evt => {
+    //         console.log('sdsd');
+    //         update_ui();
+    //     });
+    // });
+    d.addEventListener('change', evt => {
+        if (evt.target.matches('input[name="tablas"], input[name="formato"]')) {
+            console.log('etl');
+            update_ui();
+        }
     });
 
     // CAMBIO DE TIPO DE FILTRO DE FECHA
@@ -77,8 +86,10 @@
                 panel.classList.toggle('d-done', panel.dataset.p !== "fecha");
             });
         }, 0);
-        update_ui();
+
         show_message('');
+        init_tables();
+        update_ui();
     });
 
     // Envio de formulario
@@ -87,6 +98,7 @@
         clear_logs();
         show_message('');
         handle_download_section(false);
+        handle_progress_bar(true);
 
         const submitter = evt.submitter;
         const { valido, nombre, tablas, formato } = validate_form();
@@ -119,7 +131,8 @@
         } finally {
             setTimeout(() => {
                 submitter.disabled = false;
-            }, 1000);
+                handle_progress_bar(false);
+            }, 500);
         }
     });
 
@@ -197,6 +210,11 @@
                 container.appendChild(c);
             }
         });
+
+        let counter = $('#tables_counter');
+        if (counter) {
+            counter.innerHTML = `0 de ${TABLES.length} seleccionadas`;
+        }
 
     }
 
@@ -279,21 +297,14 @@
     async function process_data(payload, formato, nombre = 'exportacion') {
         try {
             if (!w.exporter_api) throw new Error('exporter_api no disponible');
-
             const { ok, data, message } = await w.exporter_api.get_data(JSON.stringify(payload));
             if (!ok) {
                 show_message(message || 'Ocurrio un error en el servidor.');
                 return;
             }
-            // console.log(data, Object.keys(data).length);
-            // if (!data || data === undefined || data.length === 0) {
-            //     show_message(`<div class="toast info border-warn">Datos no encontrados x.</div>`);
-            //     return;
-            // }
 
             const grupos = Object.entries(data ?? {}).filter(([, rows]) => rows?.length);
             if (!grupos.length) {
-                // show_message('Datos no encontrados.');
                 show_message(`<div class="toast info border-info">Datos no encontrados x.</div>`);
                 return;
             }
@@ -302,7 +313,6 @@
             const zip = new JSZip();
             let counter = 0;
             for (const [nombre, rows] of grupos) {
-                // console.log(nombre, rows.length);
                 zip.file(`${nombre}.${formato}`, BUILDERS[formato](rows, nombre));
                 counter++;
             }
@@ -320,7 +330,8 @@
                 message: `<b>${counter <= 9 ? '0'+counter : counter}</b> archivos en formato <b>${formato}</b>.`
             });
         } catch (error) {
-            console.log(error)   
+            console.log(error);
+            show_message('Ocurrio un error inesperado.');
         }
     }
 
@@ -356,8 +367,9 @@
             section.setAttribute('aria-expanded', isActive);
             section.classList.toggle('is-open', isActive);
             button.disabled = !isActive;
+            section.focus({preventScroll: true});
+
             if (data?.message) {
-                console.log(data.message);
                 if (label) {
                     label.innerHTML = data.message; 
                 } 
@@ -366,6 +378,15 @@
             console.log(error);
         }
 
+    }
+    const progress_bar = $('#progress_bar');
+    function handle_progress_bar(isActive = true){
+        if (!progress_bar) {
+            console.log('progress bar not found.');
+            return;
+        }
+        progress_bar.classList.toggle('is-open', isActive);
+        progress_bar.setAttribute('aria-expanded', isActive);
     }
     function create_xlsx(data, nombre) {
         const page = XLSX.utils.json_to_sheet(data);
