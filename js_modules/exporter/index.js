@@ -71,11 +71,21 @@
     // CAMBIO DE TIPO DE FILTRO DE FECHA
     // cada tab (fecha, rango, mes, anio) tiene dataset "data-p"
     // Se muestra solo el panel cuyo "data-p" coincida con el radio elegido
-    $$('input[name="tipo_filtro"]').forEach(function(radio){
-        radio.addEventListener('change', function(){
-            $$('.filter-body').forEach(function(panel){
+    $$('input[name="tipo_filtro"]').forEach(function(radio, indx){
+        radio.addEventListener('change', function(){            
+            $$('.filter-body').forEach(function(panel,idx){
                 panel.classList.toggle("d-none", panel.dataset.p !== radio.value);
+                if (radio.dataset.tipo === 'filtro_rapido') {
+                    let label_resp = panel.querySelector('[name="label_resp"]');
+                    if (!label_resp) {
+                        return;
+                    }
+                    let {desde, hasta} = calcular_fechas_filtro(radio.value);
+                    label_resp.innerHTML = `Desde <b>${aDmy(desde)}</b> hasta <b>${aDmy(hasta)}</b>`; 
+                }
             });
+
+            
         })
     });
 
@@ -415,7 +425,6 @@
         a.remove();
         URL.revokeObjectURL(url);
     }
-
     function descargarBLOB() {
         const { blob, filename } = download_data;
         if (!blob) {
@@ -432,6 +441,54 @@
         a.click();
         a.remove();
         URL.revokeObjectURL(url);
+    }
+
+
+    // FILTROS RAPIDOS
+    // Funciones
+
+
+    /**
+     * Calcula el rango de un filtro rápido.
+     * Devuelve { desde: Date, hasta: Date } con horas en 00:00:00 (hora local).
+     */
+    function calcular_fechas_filtro(opcion, ahora = new Date()) {
+        const hoy = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
+        let desde;
+
+        switch (opcion) {
+            case 'hoy':
+            desde = new Date(hoy);
+            break;
+
+            case 'semana': // últimos 7 días, incluyendo hoy
+            desde = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - 6);
+            break;
+
+            case 'quincena': // 1-15 o 16-fin de mes, hasta hoy
+            desde = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() <= 15 ? 1 : 16);
+            break;
+
+            default:
+            throw new Error('Filtro rápido no válido: ' + opcion);
+        }
+
+        return { desde, hasta: hoy };
+    }
+
+    // 'YYYY-MM-DD' en hora local
+    function aYmd(fecha) {
+        const y = fecha.getFullYear();
+        const m = String(fecha.getMonth() + 1).padStart(2, '0');
+        const d = String(fecha.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
+
+    // 'DD/MM/YYYY' para mostrar al usuario
+    function aDmy(fecha) {
+        return fecha.toLocaleDateString('es-PE', {
+            day: '2-digit', month: '2-digit', year: 'numeric'
+        });
     }
     
 

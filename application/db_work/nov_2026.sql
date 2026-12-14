@@ -13,7 +13,7 @@ ALTER TABLE `prenda`
 
 -- ACTUALIZACION DE COLUMNA 'fecha_creacion'
 -- 0. crear respaldo
-CREATE TABLE prenda_bk AS SELECT * FROM prenda; 
+-- CREATE TABLE prenda_bk AS SELECT * FROM prenda; 
 
 -- 1. creamos la nueva columna
 ALTER TABLE prenda

@@ -78,7 +78,7 @@
                                 type="number" 
                                 step="any"
                                 class="form-control" 
-                                value="5"
+                                value="0"
                                 autocomplete="off" />
                             <small id="log_limite" class="text-danger">
                                 
@@ -129,15 +129,7 @@
                     <div class="row field">
                         <div class="col-md-4 lbl">Tipo de filtro</div>
                         <div class="col-md-8">
-                            <div class="seg" role="radiogroup" aria-label="Tipo de filtro por fecha">
-                                <!-- <div style="display: contents">
-                                    <input type="radio" name="tipo_filtro" id="t5" value="ult_semana" checked />
-                                    <label for="t5">Ultima Semana</label>
-                                </div>
-                                <div style="display: contents">
-                                    <input type="radio" name="tipo_filtro" id="t6" value="ult_quincena" checked />
-                                    <label for="t6">Ult. 15na</label>
-                                </div> -->
+                            <div class="seg" role="radiogroup" aria-label="Tipo de filtro por fecha" style="margin-bottom: 16px;">                                
                                 <div style="display: contents">
                                     <input type="radio" name="tipo_filtro" id="t1" value="fecha" checked />
                                     <label for="t1">Fecha específica</label>
@@ -153,6 +145,14 @@
                                 <div style="display: contents">
                                     <input type="radio" name="tipo_filtro" id="t4" value="anio" />
                                     <label for="t4">Año</label>
+                                </div>
+                                <div style="display: contents">
+                                    <input type="radio" name="tipo_filtro" id="t5" value="semana" data-tipo="filtro_rapido" />
+                                    <label for="t5">Ult. Semana</label>
+                                </div>
+                                <div style="display: contents">
+                                    <input type="radio" name="tipo_filtro" id="t6" value="quincena" data-tipo="filtro_rapido" />
+                                    <label for="t6">Ult. 15na</label>
                                 </div>
                             </div>
 
@@ -180,6 +180,19 @@
                                 <label class="hint" for="d5" style="margin: 0 0 6px">Año</label>
                                 <select id="d5" class="form-select"></select>
                             </div>
+                            <div class="filter-body d-none" data-p="semana">
+                                <label class="hint" for="d6" style="margin: 0 0 6px">Fechas aplicadas</label>
+                                <div name="label_resp" class="skn-text">
+                                    <!-- Del <b>01/12/2026</b> Hasta <b>15/12/2026</b> -->
+                                </div>
+                            </div>
+                            <div class="filter-body d-none" data-p="quincena">
+                                <label class="hint" for="d7" style="margin: 0 0 6px">Fechas aplicadas</label>
+                                <div name="label_resp" class="skn-text">
+                                    <!-- Del <b>01/12/2026</b> Hasta <b>15/12/2026</b> -->
+                                </div>
+                            </div>
+
                         </div>
                     </div>
                 </div>

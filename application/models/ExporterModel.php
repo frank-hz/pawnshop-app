@@ -334,12 +334,9 @@ class ExporterModel extends CI_Model {
     }
 
 
-    private const TIPOS_FECHA = ['fecha', 'rango', 'mes', 'anio'];
+    private const TIPOS_FECHA = ['fecha', 'rango', 'mes', 'anio', 'quincena', 'semana'];
     private function aplicar_filtros_fecha(string $columna, array $filtros = []): void
     {
-        // if (!in_array($columna, self::COLUMNAS_FECHA, true)) {
-        //     throw new InvalidArgumentException("Columna de fecha no permitida: $columna");
-        // }
 
         $tipo = $filtros['filtro'] ?? null;
 
@@ -353,6 +350,7 @@ class ExporterModel extends CI_Model {
 
         $desde = $hasta = null;
         $mes_cualquier_anio = null;
+        $hoy   = new DateTimeImmutable('today');
 
         switch ($tipo) {
             case 'fecha':
@@ -374,18 +372,6 @@ class ExporterModel extends CI_Model {
                 $hasta = (new DateTime($desde))->modify("last day of this month")->format('Y-m-d');
                 break;
 
-            // case 'mes':
-            //     $mes  = $this->normalizar_entero($filtros['mes'] ?? null, 1, 12);
-            //     $anio = $this->normalizar_entero($filtros['anio'] ?? null, 1900, 2100);
-
-            //     if ($mes && $anio) {
-            //         $desde = sprintf('%04d-%02d-01', $anio, $mes);
-            //         $hasta = (new DateTime($desde))->modify('last day of this month')->format('Y-m-d');
-            //     } elseif ($mes) {
-            //         $mes_cualquier_anio = $mes; // sin año: no es un rango
-            //     }
-            //     break;
-
 
             case 'anio':
                 $anio = $this->normalizar_entero($filtros['anio'] ?? null, 1900, 2100);
@@ -394,7 +380,24 @@ class ExporterModel extends CI_Model {
                     $hasta = sprintf('%04d-12-31', $anio);
                 }
                 break;
+            case 'semana':
+                [$desde, $hasta] = [$hoy->modify('-6 day'), $hoy];
+
+                $hasta = $hoy->format('Y-m-d');
+                $desde = $desde->format('Y-m-d');
+                break;
+            case 'quincena':
+                $dia = (int) $hoy->format('j');
+                $desde = $hoy->setDate(
+                    (int) $hoy->format('Y'),
+                    (int) $hoy->format('n'),   
+                    $dia <= 15 ? 1 : 16        
+                );
+                $hasta = $hoy->format('Y-m-d');
+                $desde = $desde->format('Y-m-d');
+                break;
         }
+        
 
         // Rango invertido
         if ($desde && $hasta && $desde > $hasta) {
